@@ -83,7 +83,7 @@ def test_pages_have_correct_scales_labels_and_noisy_controls(archive):
             assert labels.count("Prior") == (0 if case == "survey" else len(rows))
             assert labels.count("—") == labels.count("Noisy repeat") == len(rows) - len(expected)
         if case == "job":
-            home = (charts.HERE.parents[2] / "README.md").read_text()
+            home = (charts.HERE.parents[2] / "docs/guide/fits.md").read_text()
             alt = re.search(r'development349/job\.svg" alt="([^"]+)"', home)
             assert alt and re.findall(r"[\d.]+×", alt[1]) == expected
 

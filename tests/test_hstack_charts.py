@@ -104,9 +104,9 @@ def test_legacy_charts():
                 assert float(rect.get("width")) == pytest.approx(
                     width * row[key] / longest, abs=0.00051
                 )
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "docs/guide/catalogs.md").read_text()
     alt = re.search(r'development362/overview\.svg" alt="([^"]+)"', readme).group(1)
     ratios = [f"{m['ratio']:.2f}×" for _, _, m in charts.labels(groups, "overview") if m["stable"]]
     assert re.findall(r"[\d.]+×", alt) == ratios
-    assert 'srcset="docs/benchmarks/development362/overview-mobile.svg"' in readme
+    assert 'srcset="../benchmarks/development362/overview-mobile.svg"' in readme
     assert all([entry["task"] for entry in entries] == list(TASKS) for entries in groups.values())

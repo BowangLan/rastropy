@@ -6,7 +6,7 @@ import re
 
 from docs.benchmarks.development330.analysis import SIZES, summary
 from docs.benchmarks.development330.run import HERE, STAGES, TIERS, sha
-from scripts.benchmark_charts import ROOT, chart
+from scripts.benchmark_charts import GUIDES, chart
 
 CALLS = {
     "rotate": ("points.transform(matrix)", "Change the axis order and signs using SunPy’s matrix."),
@@ -96,7 +96,7 @@ def main():
             elif path.read_bytes() != raw.encode():
                 raise SystemExit(f"Refresh {path.name}")
         if check:
-            page = (ROOT if name == "sunpy" else HERE) / "README.md"
+            page = GUIDES / "solar.md" if name == "sunpy" else HERE / "README.md"
             text = page.read_text()
             alt = re.search(rf'src="[^"]*{name}\.svg" alt="([^"]+)"', text)
             ratios = [f"{m['ratio']:.2f}×" for _, _, m in entries if m["stable"]]

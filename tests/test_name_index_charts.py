@@ -87,7 +87,7 @@ def test_name_index_charts(archive):
             assert labels.count("Catalog order · Rust sort") == 3
             assert labels.count("Redshift order · Astropy sort") == 1
         if case == "large":
-            home = (charts.HERE.parents[2] / "README.md").read_text()
+            home = (charts.HERE.parents[2] / "docs/guide/catalogs.md").read_text()
             alt = re.search(r'development350/large\.svg" alt="([^"]+)"', home)
             assert alt and re.findall(r"[\d.]+×", alt[1]) == expected
 

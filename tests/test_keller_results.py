@@ -97,14 +97,18 @@ def test_eclipse_membership_every_plotted_fold(docs, result):
 
 
 def test_readme_replay_and_fates_of_the_five_matches(result):
-    home = (HERE.parents[2] / "README.md").read_text()
+    home = (HERE.parents[2] / "docs/guide/eclipses.md").read_text()
     timing = result["costs"]["cpu"]
     assert timing["sum"]["decision"] == "Faster"
     assert f"{timing['sum']['ratio'][0]:.2f}× faster" in home
     for arm in ("stock", "rust"):
         assert f"{timing['seconds'][arm] / 60:.1f}" in home
-    for name in ("compare.html", "budget.svg", "budget-mobile.svg", "README.md"):
-        assert f"docs/benchmarks/keller_sample/{name}" in home
+    for name in ("budget.svg", "budget-mobile.svg", "README.md"):
+        assert f"../benchmarks/keller_sample/{name}" in home
+    assert (
+        "https://raw.githubusercontent.com/BowangLan/rastropy/main/"
+        "docs/benchmarks/keller_sample/compare.html"
+    ) in home
     for hour, completed in (("1", 8), ("2", 16), ("4", 33)):
         costs = result["budgets"][hour]
         for arm, other in (("stock", "rust"), ("control", "repeat")):
@@ -125,11 +129,11 @@ def test_readme_executable_comparison_restores_the_binding():
     from astropy.timeseries.periodograms.bls import methods
 
     before = methods.bls_impl
-    home = (HERE.parents[2] / "README.md").read_text()
+    home = (HERE.parents[2] / "docs/guide/eclipses.md").read_text()
     section = home.split("### What changes in the search?", 1)[1]
     code = section.split("```python\n", 1)[1].split("```", 1)[0]
     ns = {}
-    exec(compile(code, "README.md", "exec"), ns)
+    exec(compile(code, "docs/guide/eclipses.md", "exec"), ns)
     assert before is methods.bls_impl and ns["scope"].restored
     assert ns["scope"].accepted + ns["scope"].declined == 1
     original, fast = ns["original"], ns["fast"]

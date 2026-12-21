@@ -5,7 +5,7 @@ import json
 import re
 
 from docs.benchmarks.development353.analysis import HERE, MAP, NOTEBOOK, SIZES, results
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 
 def values(series, labels):
@@ -54,11 +54,10 @@ def data(book, sky):
 
 
 def verify_text(key, rows):
-    folder = HERE.parents[2] if key in ("kepler", "field") else HERE
-    stem = (HERE / key).relative_to(folder).as_posix()
-    content = (folder / "README.md").read_text()
+    page = GUIDES / "images.md" if key in ("kepler", "field") else HERE / "README.md"
+    content, stem = figure_source(page, HERE / key)
     ratios = [f"{v['ratio']:.2f}×" for _, _, v in rows if v["ratio"] is not None]
-    alt = re.search(rf'src="{stem}\.svg" alt="([^"]+)"', content)
+    alt = re.search(rf'src="{re.escape(stem)}\.svg" alt="([^"]+)"', content)
     if (
         not alt
         or re.findall(r"\d+\.\d+×", alt[1]) != ratios

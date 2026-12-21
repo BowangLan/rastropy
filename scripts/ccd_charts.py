@@ -7,7 +7,7 @@ from statistics import mean
 
 import numpy as np
 
-from scripts.benchmark_charts import ROOT, STUDIES, chart, summarize
+from scripts.benchmark_charts import GUIDES, STUDIES, chart, summarize
 
 HERE = STUDIES / "development325"
 FUSED = STUDIES / "development326"
@@ -157,8 +157,11 @@ def arithmetic_figures(check, *, tiled):
             elif path.read_bytes() != content:
                 raise SystemExit(f"Refresh {path.name}")
         if check:
-            for folder in [ROOT, study] if tiled and case == "calibrate" else [study]:
-                page = (folder / "README.md").read_text()
+            pages = [study / "README.md"]
+            if tiled and case == "calibrate":
+                pages.append(GUIDES / "images.md")
+            for path in pages:
+                page = path.read_text()
                 alt = re.search(rf'src="[^"]*{case}\.svg" alt="([^"]+)"', page)
                 ratios = [f"{m['ratio']:.2f}×" for _, _, m in points if m["stable"]]
                 if (
@@ -166,7 +169,7 @@ def arithmetic_figures(check, *, tiled):
                     or re.findall(r"[\d.]+×", alt[1]) != ratios
                     or f"{case}-mobile.svg" not in page
                 ):
-                    raise SystemExit(f"Check {case} chart description in {folder}")
+                    raise SystemExit(f"Check {case} chart description in {path}")
 
 
 def main():
@@ -202,8 +205,11 @@ def main():
             elif path.read_bytes() != content:
                 raise SystemExit(f"Refresh {path.name}")
         if check:
-            for page_dir in [folder, ROOT] if case == "regions" else [folder]:
-                page = (page_dir / "README.md").read_text()
+            pages = [folder / "README.md"]
+            if case == "regions":
+                pages.append(GUIDES / "images.md")
+            for path in pages:
+                page = path.read_text()
                 alt = re.search(rf'src="[^"]*{name}\.svg" alt="([^"]+)"', page)
                 ratios = [f"{m['ratio']:.2f}×" for _, _, m in points if m["stable"]]
                 if (
@@ -213,7 +219,7 @@ def main():
                     or re.findall(r"[\d.]+×", alt[1]) != ratios
                     or f"{name}-mobile.svg" not in page
                 ):
-                    raise SystemExit(f"Check {name} chart description in {page_dir}")
+                    raise SystemExit(f"Check {name} chart description in {path}")
 
 
 if __name__ == "__main__":

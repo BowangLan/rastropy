@@ -19,8 +19,8 @@ from docs.benchmarks.development379.tasks import HERE as SCALARS
 from rastropy import _fits_getval, _fits_masks
 
 
-def first_example(folder, after=""):
-    markdown = (folder / "README.md").read_text()
+def first_example(page, after=""):
+    markdown = page.read_text()
     if after:
         markdown = markdown.split(after, 1)[1]
     return markdown.split("```python\n", 1)[1].split("```", 1)[0]
@@ -41,7 +41,7 @@ def test_readme_detector_example(tmp_path, extend):
     ns = {"paths": paths}
     before = fits.getval
     with rt.capture_dispatch() as trace:
-        exec(first_example(ROOT, "## Common Astropy calls"), ns)
+        exec(first_example(ROOT / "README.md", "## Common Astropy calls"), ns)
     assert ns["original"] == ns["fast"] == names
     assert fits.getval is before
     if _fits_getval._SUPPORTED and _fits_getval._live():
@@ -51,7 +51,7 @@ def test_readme_detector_example(tmp_path, extend):
 
 def test_guide_coordinate_example():
     ns = {"ra": np.linspace(0, 359.99, 8192) * u.deg, "dec": np.linspace(-90, 90, 8192) * u.deg}
-    exec(first_example(HERE), ns)
+    exec(first_example(HERE / "README.md"), ns)
     assert ns["original"].frame.name == ns["fast"].frame.name == "icrs"
     assert np.all(ns["original"] == ns["fast"])
 
@@ -164,7 +164,7 @@ def test_quantity_modes_and_example():
     assert not page["rows"]["scalar"]["clocks"]["wall"]["scores"]["stock-current"]["stable"]
     for name in ("elapsed", "elapsed-mobile"):
         check_bars(SCALARS, name, "wall", list(page["rows"]))
-    exec(first_example(SCALARS), {})
+    exec(first_example(SCALARS / "README.md"), {})
 
 
 @pytest.mark.parametrize("n", [4095, 4096, 4097])
@@ -176,8 +176,10 @@ def test_mask_examples_on_both_sides_of_row_limit(tmp_path, n):
     raw = path.read_bytes()
     original = Table.read(path)
     for code in (
-        first_example(ROOT, "### How fast is reading a catalog with missing values?"),
-        first_example(TABLES),
+        first_example(
+            ROOT / "docs/guide/fits.md", "### How fast is reading a catalog with missing values?"
+        ),
+        first_example(TABLES / "README.md"),
     ):
         ns = {"path": path}
         with rt.capture_dispatch() as calls:

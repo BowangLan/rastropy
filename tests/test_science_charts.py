@@ -48,18 +48,22 @@ def times(key):
 def test_generated_files_and_hero_example():
     for name, expected in charts.files().items():
         assert (charts.FOLDER / name).read_bytes() == expected.encode()
-    text = (ROOT / "README.md").read_text()
+    text = (ROOT / "docs/guide/blocks.md").read_text()
     code = text.split("### Try Bayesian Blocks", 1)[1].split("```python\n", 1)[1].split("```", 1)[0]
     ns = {}
-    exec(compile(code, "README.md", "exec"), ns)
+    exec(compile(code, "docs/guide/blocks.md", "exec"), ns)
     assert list(ns["fast"]) == list(ns["original"]) == [0.0, 39.5, 79.5, 119.0]
     assert len(ns["calls"]) == 1 and sum(ns["calls"].values()) == 1
     operation, backend, reason = next(iter(ns["calls"]))
     assert operation == "stats.bayesian_blocks"
     assert backend == "astropy" or (backend, reason) == ("rust", "measures")
-    assert "## Common Astropy calls" in text
+    home = (ROOT / "README.md").read_text()
+    assert "## Common Astropy calls" in home
+    assert "docs/guide/blocks.md#try-bayesian-blocks" in home
+    assert "docs/guide/eclipses.md#what-changes-in-the-search" in home
+    text = (ROOT / "docs/guide/eclipses.md").read_text()
     assert "6,535,967 periods" in text and "0.004 to 0.1 days" in text
-    assert "docs/benchmarks/keller-bls/README.md" in text
+    assert "../benchmarks/keller-bls/README.md" in text
 
 
 @pytest.mark.parametrize("key", FIXTURES)
@@ -89,10 +93,10 @@ def test_interactive_chart_saved_seconds_and_svg_bars(key):
         ref = [median(values), *np.quantile(draw, [0.025, 0.975])]
         np.testing.assert_allclose(ref, entry[metric], rtol=2e-15, atol=0)
     assert entry["control"][1] >= 0.95 and entry["control"][2] <= 1.05
-    home = (ROOT / "README.md").read_text()
+    home = (ROOT / "docs/guide/eclipses.md").read_text()
     for suffix, total in [("", 281), ("-mobile", 166)]:
         svg = "light-curves" + suffix + ".svg"
-        assert "docs/science/" + svg in home
+        assert "../science/" + svg in home
         tree = ElementTree.parse(charts.FOLDER / svg)
         row = tree.find(f'.//{{*}}g[@id="{key}"]')
         bars = row.findall("{*}rect")

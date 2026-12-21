@@ -77,11 +77,11 @@ def test_static_charts_and_saved_interactive_data():
             max_time = max(row["stock"], row["scoped"])
             assert a == pytest.approx(width * row["stock"] / max_time, abs=0.00051)
             assert b == pytest.approx(width * row["scoped"] / max_time, abs=0.00051)
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "docs/guide/coordinates.md").read_text()
     alt = re.search(r'development361/overview\.svg" alt="([^"]+)"', readme).group(1)
     expected = [
         f"{r['ratio']:.2f}×" for _, _, r in charts.labels(groups, "overview") if r["stable"]
     ]
     assert re.findall(r"[\d.]+×", alt) == expected
-    assert 'srcset="docs/benchmarks/development361/overview-mobile.svg"' in readme
+    assert 'srcset="../benchmarks/development361/overview-mobile.svg"' in readme
     assert all([entry["task"] for entry in entries] == list(TASKS) for entries in groups.values())

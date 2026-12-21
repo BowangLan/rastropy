@@ -4,7 +4,7 @@ import argparse
 import re
 
 from docs.benchmarks.development329.analysis import HERE, TASKS, TIERS, read, summary
-from scripts.benchmark_charts import ROOT, chart
+from scripts.benchmark_charts import GUIDES, chart
 
 CALLS = {"minimum": "np.nanmin", "maximum": "np.nanmax"}
 FIGURES = {
@@ -60,7 +60,7 @@ def main():
             elif target.read_bytes() != raw:
                 raise SystemExit(f"Refresh {target.name}")
         if check:
-            page = (ROOT if figure == "super" else HERE) / "README.md"
+            page = GUIDES / "catalogs.md" if figure == "super" else HERE / "README.md"
             alt = re.search(rf'src="[^"]*{stem}\.svg" alt="([^"]+)"', page.read_text())
             ratios = [f"{v['ratio']:.2f}×" for _, _, v in data if v["ratio"] is not None]
             if not alt or re.findall(r"[\d.]+×", alt[1]) != ratios:

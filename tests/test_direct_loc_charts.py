@@ -74,7 +74,7 @@ def test_direct_selection_and_job_charts(jobs):
             assert [s for s in words if s.endswith("×")] == labels
             assert words.count("Astropy") == words.count("List") == words.count("Rastropy") == 4
         if size == "large":
-            home = (report.HERE.parents[2] / "README.md").read_text()
+            home = (report.HERE.parents[2] / "docs/guide/catalogs.md").read_text()
             alt = re.search(r'development348/large\.svg" alt="([^"]+)"', home)
             assert alt and re.findall(r"[\d.]+×", alt[1]) == labels
 

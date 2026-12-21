@@ -4,7 +4,7 @@ import argparse
 import re
 
 from docs.benchmarks.development321.analysis import HERE, TIERS, bins, read, summary
-from scripts.benchmark_charts import ROOT, chart
+from scripts.benchmark_charts import GUIDES, chart
 
 FIGURES = {
     "callback": ("ZTF · Grouped scatter", "ztf-scatter"),
@@ -64,7 +64,7 @@ def main():
         if check:
             pages = [HERE / "README.md"]
             if section == "callback":
-                pages.append(ROOT / "README.md")
+                pages.append(GUIDES / "catalogs.md")
             ratios = [f"{v['ratio']:.2f}×" for _, _, v in data if v["ratio"] is not None]
             for page in pages:
                 alt = re.search(rf'src="[^"]*{stem}\.svg" alt="([^"]+)"', page.read_text())

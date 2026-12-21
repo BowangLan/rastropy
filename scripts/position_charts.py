@@ -7,7 +7,7 @@ from statistics import median
 
 import numpy as np
 
-from scripts.benchmark_charts import ROOT, STUDIES, chart, summarize
+from scripts.benchmark_charts import GUIDES, STUDIES, chart, summarize
 
 HERE = STUDIES / "development323"
 CURRENT = STUDIES / "development324"
@@ -120,7 +120,7 @@ def main():
                 elif path.read_bytes() != content:
                     raise SystemExit(f"Refresh {path.name}")
             if check:
-                page = (ROOT if name == "sky-positions" else study) / "README.md"
+                page = GUIDES / "coordinates.md" if name == "sky-positions" else study / "README.md"
                 alt = re.search(rf'src="[^"]*{name}\.svg" alt="([^"]+)"', page.read_text())
                 ratios = [f"{m['ratio']:.2f}×" for _, _, m in data if m["stable"]]
                 if not alt or SCOPE not in alt[1] or re.findall(r"[\d.]+×", alt[1]) != ratios:

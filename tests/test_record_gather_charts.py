@@ -71,7 +71,7 @@ def test_all_gather_charts(jobs):
             assert words.count("Astropy") == words.count("Rastropy") == 3
             assert words.count("Columns") == 3
         if size == "large":
-            home = (report.HERE.parents[2] / "README.md").read_text()
+            home = (report.HERE.parents[2] / "docs/guide/catalogs.md").read_text()
             alt = re.search(r'development347/large\.svg" alt="([^"]+)"', home)
             assert alt and re.findall(r"[\d.]+×", alt[1]) == labels
 

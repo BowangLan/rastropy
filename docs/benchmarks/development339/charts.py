@@ -5,9 +5,8 @@ import json
 import re
 
 from analysis import HERE, TITLES, palomar, panels
-from study import ROOT
 
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 
 def row(name, detail, item):
@@ -92,10 +91,9 @@ def main():
             elif path.read_bytes() != raw:
                 raise SystemExit(f"Regenerate {path}")
         if check:
-            page = ((ROOT if name == "overview" else folder) / "README.md").read_text()
-            alt = re.search(
-                rf'src="(?:docs/benchmarks/development339/)?{name}\.svg" alt="([^"]+)"', page
-            )
+            location = GUIDES / "fits.md" if name == "overview" else folder / "README.md"
+            page, stem = figure_source(location, folder / name)
+            alt = re.search(rf'src="{re.escape(stem)}\.svg" alt="([^"]+)"', page)
             labels = [f"{d['ratio']:.2f}×" for _, _, d in rows if d["ratio"] is not None]
             if not alt or re.findall(r"[\d.]+×", alt[1]) != labels:
                 raise SystemExit(f"Update {name} alt text")

@@ -163,6 +163,7 @@ def links(tracked):
         DOCS / "workflow-mix.md",
         DOCS / "time-scales.md",
         ROOT / "README.md",
+        *sorted((DOCS / "guide").glob("*.md")),
         DOCS / "coordinates.md",
         DOCS / "gaussians.md",
         BENCH / "development266/README.md",
@@ -321,7 +322,11 @@ def links(tracked):
     ]
     for path in paths + sorted(NOTES.glob("*.md")):
         check(path in tracked, f"unpublished report {path.name}")
-        for href in re.findall(r"\]\(([^)]+)\)", path.read_text()):
+        content = path.read_text()
+        targets = re.findall(r"\]\(([^)]+)\)", content)
+        if path == ROOT / "README.md" or path.parent == DOCS / "guide":
+            targets.extend(re.findall(r'(?:src|srcset)="([^"]+)"', content))
+        for href in targets:
             url = urlsplit(href)
             if url.scheme or not url.path:
                 continue

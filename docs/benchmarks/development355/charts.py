@@ -6,7 +6,7 @@ import re
 
 from docs.benchmarks.development353.charts import values
 from docs.benchmarks.development355.analysis import COUNTS, HERE, TITLES, samples
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 
 def figures(data):
@@ -49,9 +49,8 @@ def main():
             )
             write(HERE / (task + ("-mobile" if mobile else "") + ".svg"), fig)
         if args.check:
-            for folder in (HERE, HERE.parents[2]):
-                doc = (folder / "README.md").read_text()
-                stem = (HERE / task).relative_to(folder)
+            for page in (HERE / "README.md", GUIDES / "eclipses.md"):
+                doc, stem = figure_source(page, HERE / task)
                 if (
                     f'src="{stem}.svg" alt="{alt(task, rows)}"' not in doc
                     or f'srcset="{stem}-mobile.svg"' not in doc

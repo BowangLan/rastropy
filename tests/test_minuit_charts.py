@@ -73,7 +73,7 @@ def test_minuit_comparison():
             for row in subset:
                 if row["stable"]:
                     assert f"{row['stock'][0]:.2f}×" in labels
-        for path in (STUDY / "README.md", STUDY.parents[2] / "README.md"):
+        for path in (STUDY / "README.md", STUDY.parents[2] / "docs/guide/spectra.md"):
             text = path.read_text()
             assert f"{name}-mobile.svg" in text and "minuit_batch=True" in text
             assert all(f"{r['stock'][0]:.2f}×" in text for r in subset if r["stable"])

@@ -9,7 +9,7 @@ from docs.benchmarks.development353.charts import values
 from docs.benchmarks.development356 import breakdown, method
 from docs.benchmarks.development356.analysis import records, results
 from docs.benchmarks.development356.run import HERE
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 TITLES = {"guide": "M17 · Eight-tile mosaic", "color": "M17 · Colorizer.to_rgba"}
 
@@ -82,9 +82,8 @@ def main():
         filename = "breakdown-mobile.svg" if mobile else "breakdown.svg"
         write(HERE / filename, breakdown.chart(totals, mobile))
     if args.check:
-        for folder in (HERE, HERE.parents[2]):
-            doc = (folder / "README.md").read_text()
-            stem = (HERE / "breakdown").relative_to(folder)
+        for page in (HERE / "README.md", GUIDES / "images.md"):
+            doc, stem = figure_source(page, HERE / "breakdown")
             if (
                 f'src="{stem}.svg" alt="{breakdown.alt(totals)}"' not in doc
                 or f'srcset="{stem}-mobile.svg"' not in doc
@@ -104,9 +103,11 @@ def main():
             )
             write(HERE / (task + ("-mobile" if mobile else "") + ".svg"), fig)
         if args.check:
-            for folder in (HERE, HERE.parents[2]) if task == "guide" else (HERE,):
-                doc = (folder / "README.md").read_text()
-                stem = (HERE / task).relative_to(folder)
+            pages = [HERE / "README.md"]
+            if task == "guide":
+                pages.append(GUIDES / "images.md")
+            for page in pages:
+                doc, stem = figure_source(page, HERE / task)
                 if (
                     f'src="{stem}.svg" alt="{alt(task, rows)}"' not in doc
                     or f'srcset="{stem}-mobile.svg"' not in doc

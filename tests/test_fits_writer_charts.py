@@ -85,7 +85,7 @@ def test_archive_and_interactive_fits_charts(jobs):
             assert [s for s in words if s.endswith("×")] == labels
             assert words.count("Astropy") == words.count("Rastropy") == len(sizes)
             assert words.count("Selection") == (0 if key == "write" else len(sizes))
-        home = (report.HERE.parents[2] / "README.md").read_text()
+        home = (report.HERE.parents[2] / "docs/guide/fits.md").read_text()
         alt = re.search(rf'development346/{key}\.svg" alt="([^"]+)"', home)
         assert alt and re.findall(r"[\d.]+×", alt[1]) == labels
 

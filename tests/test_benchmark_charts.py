@@ -816,7 +816,7 @@ def test_joint_fit_chart_separates_nested_clocks_from_scaled_scans():
         assert row["stable"] == (row["control"][1] >= 0.95 and row["control"][2] <= 1.05)
     # Round once from the paired ratios. The three-decimal report can change
     # the last digit if it is rounded a second time for a two-decimal label.
-    home = (OUTPUT.parent.parent / "README.md").read_text()
+    home = (OUTPUT.parent.parent / "docs/guide/spectra.md").read_text()
     section = home.split("### Where did Gammapy save time?", 1)[1].split("\n### ", 1)[0]
     study = (folder / "README.md").read_text()
     for doc in (section, study):
@@ -1043,7 +1043,7 @@ def test_sdss_comparisons_reconstruct_paired_results_from_the_same_visits(dense)
             for source in ("Astropy", "Ordered" if dense else "Lookup", "Rastropy"):
                 assert found.count(source) == 3
         if size == "large":
-            home = (OUTPUT.parent.parent / "README.md").read_text()
+            home = (OUTPUT.parent.parent / "docs/guide/catalogs.md").read_text()
             section = home.split("## How fast is lookup by catalog name?", 1)[1].split("\n## ", 1)[
                 0
             ]
@@ -1133,7 +1133,7 @@ def test_wstat_normalization_charts_keep_host_pairs_and_noisy_control():
         assert row["stable"] == (0.95 <= row["control"][1] <= row["control"][2] <= 1.05)
     assert not rows[5]["stable"] and rows[5]["decision"] == "Unstable"
     assert rows[6]["incremental"] == "Inconclusive"
-    home = (OUTPUT.parent.parent / "README.md").read_text()
+    home = (OUTPUT.parent.parent / "docs/guide/spectra.md").read_text()
     section = home.split("### Where did Gammapy save time?", 1)[1].split("\n### ", 1)[0]
     for doc in (section, (folder / "README.md").read_text()):
         assert "development337" in doc and "batch=True" in doc
@@ -1189,7 +1189,7 @@ def test_energy_slice_charts_compare_matched_hosts_and_sweep_sizes():
             assert row[label] == [np.median(ratios), *bounds]
         assert row["stable"] == (0.95 <= row["control"][1] <= row["control"][2] <= 1.05)
         assert row["stable"] == (row["decision"] != "Unstable")
-    home = (OUTPUT.parent.parent / "README.md").read_text()
+    home = (OUTPUT.parent.parent / "docs/guide/spectra.md").read_text()
     section = home.split("### Where did Gammapy save time?", 1)[1].split("\n### ", 1)[0]
     for doc in (section, (folder / "README.md").read_text()):
         assert "development338" in doc and "accelerate_gammapy_regions()" in doc
@@ -1317,7 +1317,10 @@ def test_crab_comparison_checks_all_four_arms_and_nested_timings(study):
             for row in subset:
                 if row["stable"]:
                     assert f"{row['stock'][0]:.2f}×" in labels
-    home = (OUTPUT.parent.parent / "README.md").read_text()
+    home = (
+        OUTPUT.parent.parent
+        / ("docs/guide/spectra.md" if study == 344 else "docs/guide/coordinates.md")
+    ).read_text()
     for doc in (home, (folder / "README.md").read_text()):
         assert "accelerate_wcs_copies()" in doc
         if study == 344:
@@ -1373,7 +1376,7 @@ def test_ztf_quantity_charts_compare_fresh_cells_and_direct_arrays():
                     assert f"{row['stock'][0]:.2f}×" in labels
                 for arm in (0, 2, 3, 4):
                     assert f"{row['times'][arm]:,.3f} ms" in labels
-    home = (OUTPUT.parent.parent / "README.md").read_text()
+    home = (OUTPUT.parent.parent / "docs/guide/coordinates.md").read_text()
     for doc in (home, (folder / "README.md").read_text()):
         assert "accelerate_quantities()" in doc and "collect-mobile.svg" in doc
         for row in (rows[2], rows[5]):
@@ -1434,7 +1437,7 @@ def test_iteration_charts_check_all_host_pairs_and_cannot_time_a_missing_list():
                     if a != 1:
                         assert f"{row['times'][a]:,.3f} ms" in labels
     for doc in (
-        (OUTPUT.parent.parent / "README.md").read_text(),
+        (OUTPUT.parent.parent / "docs/guide/coordinates.md").read_text(),
         (folder / "README.md").read_text(),
     ):
         assert "list(degrees)" in doc and "iteration-mobile.svg" in doc

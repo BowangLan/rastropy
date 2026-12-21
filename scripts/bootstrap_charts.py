@@ -8,7 +8,7 @@ from statistics import median
 import numpy as np
 
 from docs.benchmarks.development319.run import ARMS, CASES, HERE, SEED, SIZES, expected, orders
-from scripts.benchmark_charts import ROOT, chart, summarize
+from scripts.benchmark_charts import GUIDES, ROOT, chart, summarize
 
 STATS = {"median": "Median", "mean": "Mean", "std": "Standard deviation", "survey": "FITS to ECSV"}
 
@@ -139,9 +139,9 @@ def figures(data):
 
 
 def check_readme(data):
-    text = (ROOT / "README.md").read_text()
+    text = (GUIDES / "catalogs.md").read_text()
     section = text.split("### How fast is bootstrap resampling?", 1)[1].split("\n## ", 1)[0]
-    alt = re.search(r'src="assets/bootstrap-small.svg" alt="([^"]+)"', section)[1]
+    alt = re.search(r'src="\.\./\.\./assets/bootstrap-small\.svg" alt="([^"]+)"', section)[1]
     small = data["medium"]
     expected = [
         f"{small[name]['ratio']:.2f}×"
@@ -149,7 +149,7 @@ def check_readme(data):
         if small[name]["stable"]
     ]
     if re.findall(r"[\d.]+×", alt) != expected or "bootstrap-small-mobile.svg" not in section:
-        raise ValueError("Review README bootstrap image and description")
+        raise ValueError("Review the catalog guide bootstrap image and description")
     for value in (
         f"{small['std']['stock']:.3f} ms",
         f"{small['std']['scoped']:.3f} ms",

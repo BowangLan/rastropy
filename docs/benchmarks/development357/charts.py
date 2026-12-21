@@ -7,7 +7,7 @@ import re
 from docs.benchmarks.development353.charts import values
 from docs.benchmarks.development357.analysis import NAMES, results
 from docs.benchmarks.development357.run import HERE, INPUTS
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 
 def comparisons():
@@ -75,9 +75,8 @@ def main():
                 )
                 write(HERE / (basename + ("-mobile" if mobile else "") + ".svg"), fig)
             if args.check:
-                folder = HERE.parents[2] if intro else HERE
-                doc = (folder / "README.md").read_text()
-                stem = (HERE / basename).relative_to(folder)
+                page = GUIDES / "calls.md" if intro else HERE / "README.md"
+                doc, stem = figure_source(page, HERE / basename)
                 if (
                     f'src="{stem}.svg" alt="{alt(tier, rows, intro=intro)}"' not in doc
                     or f'srcset="{stem}-mobile.svg"' not in doc

@@ -12,7 +12,7 @@ from packaging.requirements import Requirement
 from docs.benchmarks.release_replay import public
 
 DOC = (public.ROOT / "docs/wheels.md").read_text()
-PAGE = (public.ROOT / "README.md").read_text()
+PAGE = (public.ROOT / "docs/guide/setup.md").read_text()
 DEPS = public.INDEX / "timeseries.txt"
 MANIFEST = json.loads((public.INDEX / "builds.json").read_bytes())
 ACTUAL = [Requirement(line) for line in DEPS.read_text().splitlines() if not line.startswith("#")]

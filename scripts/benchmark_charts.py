@@ -1,7 +1,8 @@
-"""Rebuild the README comparisons from the archived paired wall clocks."""
+"""Rebuild the guide comparisons from the archived paired wall clocks."""
 
 import argparse
 import json
+import os
 import re
 from math import log10
 from pathlib import Path
@@ -12,6 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDIES = ROOT / "docs/benchmarks"
+GUIDES = ROOT / "docs/guide"
 
 # Keep the four observing programs in the same order in both figures.
 METHODS = [
@@ -395,25 +397,31 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
     return "\n".join([*svg, "</svg>", ""])
 
 
-def check_description(readme, name, rows):
-    if f'srcset="assets/{name}-mobile.svg"' not in readme:
+def figure_source(page, asset):
+    """Read the actual page and derive the relative URL it should use."""
+    return page.read_text(), Path(os.path.relpath(asset, page.parent)).as_posix()
+
+
+def check_description(name, rows):
+    chapter = "catalogs" if name.startswith("sdss-") else "calls"
+    readme, stem = figure_source(GUIDES / f"{chapter}.md", ROOT / "assets" / name)
+    if f'srcset="{stem}-mobile.svg"' not in readme:
         raise ValueError(f"Missing mobile figure for {name}")
-    alt = re.search(rf'src="assets/{name}\.svg" alt="([^"]+)"', readme)
+    alt = re.search(rf'src="{re.escape(stem)}\.svg" alt="([^"]+)"', readme)
     if not alt or re.findall(r"[\d.]+×", alt[1]) != [f"{m['ratio']:.2f}×" for _, _, m in rows]:
-        raise ValueError(f"Check the README alternative text for {name}")
+        raise ValueError(f"Check the guide alternative text for {name}")
     for _, _, m in rows:
         if "scope" in m and m["scope"] not in alt[1]:
             raise ValueError(f"Missing {m['scope']} in the alternative text for {name}")
 
 
 def check_docs(figures):
-    readme = (ROOT / "README.md").read_text()
     guide = (ROOT / "docs/benchmarks.md").read_text()
     section = guide.split("## Astropy methods and Rastropy scopes\n", 1)[1].split("\n## ", 1)[0]
     cells = [line.split(") | ", 1)[1] for line in section.splitlines() if line.startswith("| [")]
     expected = []
     for name, rows in figures.items():
-        check_description(readme, name, rows)
+        check_description(name, rows)
         if name.startswith("sdss-"):
             continue
         for _, _, m in rows:
@@ -432,7 +440,6 @@ def main():
     pairs = list(surveys())
     if args.check:
         check_description(
-            (ROOT / "README.md").read_text(),
             "survey-speedups",
             [("", "", m) for *_, method, job in pairs for m in (method, job)],
         )

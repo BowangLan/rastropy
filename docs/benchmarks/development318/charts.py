@@ -5,7 +5,7 @@ import re
 
 from results import GRIDS, HERE, LABELS, grid, grids, guides
 
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 
 def row(label, detail, data, arm="stock", method=False):
@@ -78,15 +78,14 @@ def main():
             if not alt or re.findall(r"[\d.]+×", alt[1]) != expected:
                 raise SystemExit("Update description for " + name)
             if name == "batches":
-                landing = (HERE.parents[2] / "README.md").read_text()
-                path = "docs/benchmarks/development318/batches"
-                tag = re.search(rf'src="{path}\.svg" alt="([^"]+)"', landing)
+                landing, path = figure_source(GUIDES / "solar.md", HERE / "batches")
+                tag = re.search(rf'src="{re.escape(path)}\.svg" alt="([^"]+)"', landing)
                 if (
                     f'srcset="{path}-mobile.svg"' not in landing
                     or not tag
                     or re.findall(r"[\d.]+×", tag[1]) != expected
                 ):
-                    raise SystemExit("Update the README overlay chart")
+                    raise SystemExit("Update the solar guide overlay chart")
 
 
 if __name__ == "__main__":

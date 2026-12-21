@@ -27,7 +27,7 @@ def test_public_assets_and_checks(release):
     edition, records = release
     tag = c.TAGS[edition]
     page = (c.ROOT / "docs/wheels.md").read_text()
-    readme = (c.ROOT / "README.md").read_text()
+    readme = (c.ROOT / "docs/guide/setup.md").read_text()
     requirement = f"{c.REPO}/releases/download/{tag}/timeseries.txt"
     assert f"uv pip install --only-binary :all: -r {requirement}" in page
     if edition == 7:

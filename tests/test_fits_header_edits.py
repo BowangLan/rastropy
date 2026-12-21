@@ -29,7 +29,7 @@ scope = rt.accelerate_fits_header_edits
 
 def test_readme_fits_example():
     """Run the exact introductory example and check the two claimed native calls."""
-    readme = Path(__file__).resolve().parents[1] / "README.md"
+    readme = Path(__file__).resolve().parents[1] / "docs/guide/calls.md"
     example = readme.read_text().split("### What changes in my code?", 1)[1]
     code = example.split("```python\n", 1)[1].split("```", 1)[0]
     namespace = {}

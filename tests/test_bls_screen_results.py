@@ -157,7 +157,7 @@ def test_downloads_and_embedded_data(docs, result):
 
 
 def test_summary_uses_only_the_measured_pass_and_reachable_matches(result):
-    home = (study.HERE.parents[2] / "README.md").read_text()
+    home = (study.HERE.parents[2] / "docs/guide/eclipses.md").read_text()
     page = (study.HERE / "README.md").read_text()
     cpu = result["costs"]["cpu"]
     current = cpu["sum"]["scores"]["stock"]

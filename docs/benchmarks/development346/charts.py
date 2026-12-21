@@ -5,7 +5,7 @@ import json
 import re
 
 from docs.benchmarks.development346 import report
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 HERE = report.HERE
 CASES = {"write": "Write FITS", "job": "FITS to FITS"}
@@ -64,10 +64,11 @@ def main(check):
             filename = key + ("-mobile" if mobile else "") + ".svg"
             write(HERE / filename, svg(group, mobile), check)
         if check:
-            for path in [HERE / "README.md", HERE.parents[2] / "README.md"]:
+            for path in [HERE / "README.md", GUIDES / "fits.md"]:
+                text, stem = figure_source(path, HERE / key)
                 alt = re.search(
-                    rf'src="(?:docs/benchmarks/development346/)?{key}\.svg" alt="([^"]+)"',
-                    path.read_text(),
+                    rf'src="{re.escape(stem)}\.svg" alt="([^"]+)"',
+                    text,
                 )
                 expected = [f"{r['ratio']:.2f}×" for r in group["rows"] if r["stable"]]
                 if not alt or re.findall(r"[\d.]+×", alt[1]) != expected:

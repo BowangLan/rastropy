@@ -6,7 +6,7 @@ import re
 
 from docs.benchmarks.development353.charts import values
 from docs.benchmarks.development354.analysis import CASES, CLOCKS, HERE, description, study
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 LABELS = {
     "wall": ("FITS to RGBA", "Read, scale and color"),
@@ -37,10 +37,12 @@ def details(series, labels):
 
 
 def check_alt(key, rows):
-    for folder in [HERE, HERE.parents[2]] if key in ("overview", "super") else [HERE]:
-        text = (folder / "README.md").read_text()
-        stem = (HERE / key).relative_to(folder).as_posix()
-        alt = re.search(rf'src="{stem}\.svg" alt="([^"]+)"', text)
+    pages = [HERE / "README.md"]
+    if key in ("overview", "super"):
+        pages.append(GUIDES / "images.md")
+    for page in pages:
+        text, stem = figure_source(page, HERE / key)
+        alt = re.search(rf'src="{re.escape(stem)}\.svg" alt="([^"]+)"', text)
         ratios = [f"{v['ratio']:.2f}×" for _, _, v in rows if v["ratio"] is not None]
         if (
             not alt
