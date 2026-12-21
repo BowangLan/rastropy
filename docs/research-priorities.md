@@ -86,12 +86,15 @@ Using [each measurement's quoted error](benchmarks/weighted_bls/README.md)
 reduced first-peak matches from five to one with likelihood and six
 to three with depth SNR. All four settings agreed across libraries.
 For four of the five affected stars, the winning box exceeded half a
-cycle for at least one score. The [planned comparison](benchmarks/half_orbit/METHOD.md)
-tests whether enforcing the existing duration limit during the search
-can recover shorter eclipses. The [Python example](../examples/short_eclipse_search.py)
-uses the same grouped Astropy calls with both implementations. Count
-the extra candidates on the same shuffled controls and keep the
-original rejection rule as the baseline.
+cycle for at least one score. [Applying the limit during fitting](benchmarks/half_orbit/README.md)
+raised accepted weighted likelihood matches from one to three among
+15 known systems. Review work rose from eight to 15 candidates.
+J2219+5628 and J1724+6044 matched, though the earlier variability
+screen would still have rejected J1724+6044. Neither passed the
+later phase test. The [Python example](../examples/short_eclipse_search.py)
+uses the same grouped Astropy calls with both implementations. The
+[field comparison](benchmarks/half_orbit/METHOD.md#paired-outcomes)
+tests the extra review burden on unchanged and shuffled light curves.
 
 On the [complete grids for the same systems](benchmarks/bls_complete/README.md),
 AVX-512 saved about two CPU minutes for weighted likelihood and

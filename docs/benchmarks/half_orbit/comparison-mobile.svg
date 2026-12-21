@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 422 681" width="422" height="681" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">When to limit eclipse duration</title>
+<desc id="summary">Cut after the fit versus a limit during the fit on 15 binaries. Weighted likelihood, accepted first matches, 1 to 3. Weighted likelihood, candidates to review, 8 to 15. Weighted SNR, accepted first matches, 3 to 3. Weighted SNR, candidates to review, 13 to 14. Equal likelihood, accepted first matches, 5 to 6. Equal likelihood, candidates to review, 14 to 15. Equal SNR, accepted first matches, 6 to 6. Equal SNR, candidates to review, 15 to 15.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="422" height="681" rx="15" class="bg"/>
+<text x="18" y="37" class="ink" font-size="21" font-weight="740" text-anchor="start">When to limit eclipse duration</text>
+<text x="18" y="63" class="muted" font-size="15" font-weight="530" text-anchor="start">15 known binaries  ·  Same periods and data</text>
+<rect x="18" y="81" width="25" height="9" rx="2" class="hit"/>
+<text x="52" y="89" class="hit" font-size="15" font-weight="670" text-anchor="start">After the fit</text>
+<rect x="183" y="81" width="25" height="9" rx="2" class="change"/>
+<text x="217" y="89" class="change" font-size="15" font-weight="670" text-anchor="start">During the fit</text>
+<line x1="18" x2="404" y1="106" y2="106" class="line"/>
+<text x="18" y="130" class="ink" font-size="17" font-weight="710" text-anchor="start">Accepted first matches</text>
+<text x="18" y="162" class="ink" font-size="15" font-weight="630" text-anchor="start">Weighted</text>
+<text x="18" y="179" class="muted" font-size="14" font-weight="510" text-anchor="start">likelihood</text>
+<rect x="151" y="150" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="150" width="14.0667" height="11" rx="2" class="hit"/>
+<text x="394" y="161" class="hit" font-size="15" font-weight="710" text-anchor="end">1</text>
+<rect x="151" y="171" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="171" width="42.2" height="11" rx="2" class="change"/>
+<text x="394" y="182" class="change" font-size="15" font-weight="710" text-anchor="end">3</text>
+<text x="18" y="210" class="ink" font-size="15" font-weight="630" text-anchor="start">Weighted</text>
+<text x="18" y="227" class="muted" font-size="14" font-weight="510" text-anchor="start">SNR</text>
+<rect x="151" y="198" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="198" width="42.2" height="11" rx="2" class="hit"/>
+<text x="394" y="209" class="hit" font-size="15" font-weight="710" text-anchor="end">3</text>
+<rect x="151" y="219" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="219" width="42.2" height="11" rx="2" class="change"/>
+<text x="394" y="230" class="change" font-size="15" font-weight="710" text-anchor="end">3</text>
+<text x="18" y="258" class="ink" font-size="15" font-weight="630" text-anchor="start">Equal</text>
+<text x="18" y="275" class="muted" font-size="14" font-weight="510" text-anchor="start">likelihood</text>
+<rect x="151" y="246" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="246" width="70.3333" height="11" rx="2" class="hit"/>
+<text x="394" y="257" class="hit" font-size="15" font-weight="710" text-anchor="end">5</text>
+<rect x="151" y="267" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="267" width="84.4" height="11" rx="2" class="change"/>
+<text x="394" y="278" class="change" font-size="15" font-weight="710" text-anchor="end">6</text>
+<text x="18" y="306" class="ink" font-size="15" font-weight="630" text-anchor="start">Equal</text>
+<text x="18" y="323" class="muted" font-size="14" font-weight="510" text-anchor="start">SNR</text>
+<rect x="151" y="294" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="294" width="84.4" height="11" rx="2" class="hit"/>
+<text x="394" y="305" class="hit" font-size="15" font-weight="710" text-anchor="end">6</text>
+<rect x="151" y="315" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="315" width="84.4" height="11" rx="2" class="change"/>
+<text x="394" y="326" class="change" font-size="15" font-weight="710" text-anchor="end">6</text>
+<line x1="18" x2="404" y1="360" y2="360" class="line"/>
+<text x="18" y="384" class="ink" font-size="17" font-weight="710" text-anchor="start">Candidates to review</text>
+<text x="18" y="416" class="ink" font-size="15" font-weight="630" text-anchor="start">Weighted</text>
+<text x="18" y="433" class="muted" font-size="14" font-weight="510" text-anchor="start">likelihood</text>
+<rect x="151" y="404" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="404" width="112.533" height="11" rx="2" class="hit"/>
+<text x="394" y="415" class="hit" font-size="15" font-weight="710" text-anchor="end">8</text>
+<rect x="151" y="425" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="425" width="211" height="11" rx="2" class="change"/>
+<text x="394" y="436" class="change" font-size="15" font-weight="710" text-anchor="end">15</text>
+<text x="18" y="464" class="ink" font-size="15" font-weight="630" text-anchor="start">Weighted</text>
+<text x="18" y="481" class="muted" font-size="14" font-weight="510" text-anchor="start">SNR</text>
+<rect x="151" y="452" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="452" width="182.867" height="11" rx="2" class="hit"/>
+<text x="394" y="463" class="hit" font-size="15" font-weight="710" text-anchor="end">13</text>
+<rect x="151" y="473" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="473" width="196.933" height="11" rx="2" class="change"/>
+<text x="394" y="484" class="change" font-size="15" font-weight="710" text-anchor="end">14</text>
+<text x="18" y="512" class="ink" font-size="15" font-weight="630" text-anchor="start">Equal</text>
+<text x="18" y="529" class="muted" font-size="14" font-weight="510" text-anchor="start">likelihood</text>
+<rect x="151" y="500" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="500" width="196.933" height="11" rx="2" class="hit"/>
+<text x="394" y="511" class="hit" font-size="15" font-weight="710" text-anchor="end">14</text>
+<rect x="151" y="521" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="521" width="211" height="11" rx="2" class="change"/>
+<text x="394" y="532" class="change" font-size="15" font-weight="710" text-anchor="end">15</text>
+<text x="18" y="560" class="ink" font-size="15" font-weight="630" text-anchor="start">Equal</text>
+<text x="18" y="577" class="muted" font-size="14" font-weight="510" text-anchor="start">SNR</text>
+<rect x="151" y="548" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="548" width="211" height="11" rx="2" class="hit"/>
+<text x="394" y="559" class="hit" font-size="15" font-weight="710" text-anchor="end">15</text>
+<rect x="151" y="569" width="211" height="11" rx="2" class="track"/>
+<rect x="151" y="569" width="211" height="11" rx="2" class="change"/>
+<text x="394" y="580" class="change" font-size="15" font-weight="710" text-anchor="end">15</text>
+<text x="18" y="620" class="ink" font-size="15" font-weight="560" text-anchor="start">Each full bar represents all 15 systems.</text>
+<text x="18" y="644" class="muted" font-size="15" font-weight="530" text-anchor="start">Both libraries return the same answers.</text>
+<text x="18" y="665" class="muted" font-size="15" font-weight="530" text-anchor="start">Weighted fits use reported errors.</text>
+</svg>

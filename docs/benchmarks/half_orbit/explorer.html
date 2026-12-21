@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Limiting the duration of an eclipse · 33 ZTF binaries</title>
+<style>
+__STYLE__
+#options label{flex:1 1 188px}
+#bars .row{grid-template-columns:119px 1fr 70px}
+#bars em,#bars i{height:18px}
+#bars em{background:var(--track)}
+#bars i{max-width:100%}
+#facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#facts article{border:1px solid var(--line);border-radius:12px;padding:12px 15px;background:var(--paper)}
+#facts .line{display:flex;align-items:baseline;justify-content:space-between;gap:0 10px;border-top:1px solid var(--line);flex-wrap:wrap;padding:.36em 0;font-size:14px}
+#facts h3{margin:0 0 10px}
+#facts p{margin:5px 0}
+#filters{margin:8px 0}
+#filters label{flex:1 1 162px}
+#switch{justify-content:flex-start;margin:10px 0}
+#status{font-size:15px;margin:10px 0}
+#status strong{font-size:16px}
+#choose{margin-top:24px}
+#interpretation{margin-top:22px}
+@media(max-width:765px){#facts{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:480px){#bars .row{grid-template-columns:100px 1fr 60px}#filters label,#options label{flex-basis:220px}}
+</style>
+<main>
+<header><b>33 known binaries · ZTF light curves</b>
+<h1>When should we limit eclipse duration?</h1>
+<p>A search can pick a dip wider than half an orbit. The first policy rejects that result after the fit. The second only fits shorter or equal dips at each period. Astropy and Rastropy agreed for each policy.</p></header>
+<div id="options" class="tools">
+ <label>Score and weights<select id="setting"></select></label>
+ <label>Stars<select id="sample"><option value="primary">Table 1 · 15 in range</option><option value="all">All 33 systems</option></select></label>
+ <label>What to count<select id="measure"></select></label>
+</div>
+<section class="card" aria-live="polite">
+ <h2 id="title"></h2>
+ <div id="bars"></div>
+ <div class="mini" id="changes"></div>
+ <p class="note" id="hint"></p>
+</section>
+<h2 id="choose">Inspect a binary</h2>
+<div id="filters" class="tools">
+ <label>Show systems<select id="which"></select></label>
+ <label>System<select id="target"></select></label>
+ <div class="tabs"><button id="back" aria-label="Previous system">←</button><b id="number"></b><button id="next" aria-label="Next system">→</button></div>
+</div>
+<p id="status" aria-live="polite"></p>
+<div class="tabs" id="switch" role="group" aria-label="Dates to show">
+ <button id="discovery" aria-pressed="true">Original search</button>
+ <button id="later" aria-pressed="false">Later dates</button>
+</div>
+__PLOTS__
+<h2 id="interpretation">Did these windows predict later dimming?</h2>
+<p>We held each period, center and duration fixed. The contrast compares the brightness inside and outside the predicted dips on 2020–25 dates. Positive values mean the star usually looked fainter inside.</p>
+<div id="facts"></div>
+<details>
+<summary>How to interpret the two searches</summary>
+<p>Both fits used the same observations and trial periods, including the first peak among exact ties. The limit applies to the duration after rounding to phase bins. Weighted searches use the reported magnitude errors. SNR means the depth divided by its uncertainty.</p>
+<p>For a match, the winning frequency must lie within one grid step of the reference. Both policies reject periods near 0.02 or 0.1 day and require at least five observations inside the fitted box. The initial variability screen enters only the “after all cuts” count.</p>
+<p>Each contrast is the fraction of pairs in which the observation inside the dip was fainter, minus the fraction in which it was brighter. The phase test rotates a fixed window through the orbit. It requires positive dimming, at least five later visits on each side and at most 1/2,640 of the orbit with as strong a statistic. Its minimum attainable fraction depends on the observing times and fitted width.</p>
+<p>These are paired outcomes on previously studied systems and dates. A missed threshold cannot exclude an eclipse. Candidate counts on these stars alone cannot estimate the false-alarm rate in a survey.</p>
+</details>
+<footer>Works offline · <a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/half_orbit">Data, controls and validation</a></footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict"
+const $ = id => document.getElementById(id)
+const data = JSON.parse($("records").textContent)
+const fmt = n => n.toLocaleString("en-US")
+const hints = {
+ accepted_direct:"Count the first peak within one frequency step of the published period if it passes the post-search cuts.",
+ accepted:"Every accepted first peak needs review, including those far from the published period.",
+ direct:"Use only the frequency of the first maximum. Ignore the post-search cuts.",
+ any_equal:"Count a match anywhere among the equally high peaks, before cuts. The actual search returns the first one.",
+ after_screen:"Require a first match, the initial variability screen and all post-search cuts.",
+ supported:"Apply the same phase test on later observations to all first peaks, even those rejected during discovery."
+}
+const choices = {all:"All",changed:"Window changed",gained:"Gained",lost:"Lost",retained:"Counted both times",missed:"Counted neither time"}
+let index=-1,setting=0,measure=data.first,windowName="discovery",sample=[],shown=[]
+const scores = i => data.stars[i].results[setting]
+function outcome(i){
+ const [a,b]=scores(i).metrics.map(m=>m.values[measure])
+ return a?(b?"retained":"lost"):(b?"gained":"missed")
+}
+const line=(label,value)=>`<div class="line"><span>${label}</span><b>${value}</b></div>`
+const decimal=x=>x===null?"Unavailable":x.toFixed(6)
+function show(){
+ const star=data.stars[index],today=star[windowName],row=scores(index)
+ $("target").value=String(index)
+ $("number").textContent=`${shown.indexOf(index)+1} of ${shown.length}`
+ $("next").disabled=$("back").disabled=shown.length<2
+ $("status").innerHTML=`<strong>${choices[outcome(index)]}</strong> · ${row.changed?"Window changed":"Same window"} · ${star.pre?"Passes":"Fails"} the variability screen`
+ for(const id of ["discovery","later"])$(id).setAttribute("aria-pressed",String(id===windowName))
+ const meta=`${windowName==="later"?"Later dates":"Original search"} · ${fmt(today.n)} measurements · Reference period ${star.period.toFixed(9)} d`
+ foldView.render(today,{indices:data.indices[setting],names:data.labels,title:star.name,meta})
+ $("facts").innerHTML=row.metrics.map((r,j)=>{
+   const contrast=r.contrast===null?"Unavailable":(r.contrast>0?"+":"")+r.contrast.toFixed(3).replace("-","−")
+   const status=r.passed?"Passed":r.possible?"No pass":"Impossible on these dates"
+   return `<article><h3 class="${j?"second":"first"}">${data.labels[j]}</h3>
+     ${line("Dimming contrast",contrast)}
+     ${line("Later visits inside",r.inside===null?"Unavailable":fmt(r.inside)+" / "+fmt(star.later.n))}
+     ${line("Minimum phase fraction",decimal(r.minimum))}
+     ${line("Observed fraction",decimal(r.tail))}
+     ${line("Phase test",status)}
+   </article>`
+ }).join("")
+}
+function select(){
+ const key=$("which").value
+ shown=sample.filter(i=>key==="all"||(key==="changed"?scores(i).changed:outcome(i)===key))
+ if(!shown.includes(index))index=shown.find(i=>outcome(i)==="gained")??shown.find(i=>scores(i).changed)??shown[0]
+ $("target").replaceChildren(...shown.map(i=>new Option(data.stars[i].name,String(i))))
+ show()
+}
+function compare(){
+ setting=Number($("setting").value)
+ measure=$("measure").value
+ sample=data.stars.map((r,i)=>i).filter(i=>$("sample").value==="all"||data.stars[i].primary)
+ const n=sample.length,counts={all:n,changed:0,gained:0,lost:0,retained:0,missed:0}
+ for(const i of sample){counts[outcome(i)]++;if(scores(i).changed)counts.changed++}
+ const totals=[counts.retained+counts.lost,counts.retained+counts.gained]
+ $("title").textContent=data.metrics[measure]
+ $("bars").innerHTML=totals.map((v,j)=>`<div class="row ${j?"second":"first"}"><span>${data.labels[j]}</span><em><i style="width:${100*v/n}%"></i></em><b>${v} / ${n}</b></div>`).join("")
+ $("changes").innerHTML=["gained","lost","retained","missed"].map(k=>`<div><b>${counts[k]}</b>${choices[k]}</div>`).join("")
+ $("hint").textContent=hints[measure]
+ const prev=$("which").value
+ $("which").replaceChildren(...Object.keys(counts).filter(k=>counts[k]).map(k=>new Option(choices[k]+" ("+counts[k]+")",k)))
+ $("which").value=counts[prev]?prev:"all"
+ select()
+}
+$("setting").replaceChildren(...data.settings.map((name,i)=>new Option(name,String(i))))
+$("measure").replaceChildren(...Object.entries(data.metrics).map(([key,name])=>new Option(name,key)))
+$("measure").value=data.first
+for(const key of ["setting","sample","measure"])$(key).onchange=compare
+$("which").onchange=select
+$("target").onchange=e=>{index=Number(e.target.value);show()}
+for(const [id,d] of [["back",-1],["next",1]])$(id).onclick=()=>{
+ index=shown[(shown.indexOf(index)+d+shown.length)%shown.length];show()
+}
+for(const id of ["later","discovery"])$(id).onclick=()=>{windowName=id;show()}
+compare()
+</script>
+</html>

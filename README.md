@@ -907,6 +907,27 @@ Depth SNR picked out fainter points on average under both weighting
 choices. None passed the separate phase test. For 100 of the 132
 predictions the observing dates alone made a pass impossible.
 
+### What if the winning dip is wider than half an orbit?
+
+In the weighted likelihood search, rejecting wide winners after the
+fit left **one** published period match in 15 known binaries.
+Limiting the fitted duration during the search gave **three**.
+It also increased the number of candidates to inspect from eight
+to 15. Both libraries agreed for each policy.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/half_orbit/comparison-mobile.svg">
+  <img src="docs/benchmarks/half_orbit/comparison.svg" alt="Matching the first peak and passing the later cuts among 15 binaries. Matches rose from 1 to 3 with weighted likelihood and 5 to 6 with equal-weight likelihood. Depth SNR stayed at 3 with errors and 6 without.">
+</picture>
+
+[Inspect both new matches](docs/benchmarks/half_orbit/README.md) ·
+[Compare fits on the same observations](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/half_orbit/compare.html)
+
+The earlier variability screen would still have excluded one of
+the two. Neither passed the later phase test. Changing the search
+can affect which candidates reach an astronomer even when changing
+the implementation preserves every answer.
+
 ### What would searching more stars buy you?
 
 In [64 ZTF light curves](docs/benchmarks/eclipse_selection/README.md),
