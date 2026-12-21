@@ -12,6 +12,12 @@ mod short;
 ))]
 mod unit;
 
+// The isolated measurement wheel reports actual wide dense periods.
+// The ordinary build has no counter, extra field or runtime toggle.
+#[cfg(rastropy_bls_wide_trial)]
+pub(crate) static WIDE_TRIALS: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(0);
+
 #[derive(Default)]
 struct Peak {
     score: f64,
@@ -731,6 +737,21 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
             target_arch = "aarch64"
         ))]
         let mut dense = screen.map(unit::Plan::allocate);
+        #[cfg(all(
+            target_arch = "x86_64",
+            target_os = "linux",
+            rastropy_avx512_intrinsics
+        ))]
+        let add = if dense.as_ref().is_some_and(|s| s.wide) {
+            unit::wide::accumulate
+        } else {
+            accumulate
+        };
+        #[cfg(all(
+            target_arch = "x86_64",
+            not(all(target_os = "linux", rastropy_avx512_intrinsics))
+        ))]
+        let add = accumulate;
         let mut events = if any_sparse {
             Sparse::new(t.len(), oversample, map_size)
         } else {
@@ -742,6 +763,8 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
         let vector = false;
         let mut ids = vec![0i32; if any_sparse || !vector { t.len() } else { 0 }];
         let mut out = Vec::with_capacity(periods.len().div_ceil(workers));
+        #[cfg(rastropy_bls_wide_trial)]
+        let mut wide_trials = 0_usize;
         for &p in periods.iter().skip(start).step_by(workers) {
             let wrap = (p / step).ceil() as usize;
             let count = wrap + oversample + 1;
@@ -797,9 +820,10 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
                 bins.fill(Bin::default());
                 if vector {
                     #[cfg(target_arch = "x86_64")]
-                    // SAFETY: AVX2 detected. weighted and t have equal lengths.
+                    // SAFETY: AVX2 detected. The dense plan checks AVX-512F
+                    // before selecting the wider fold. Both inputs have t.len() rows.
                     unsafe {
-                        accumulate(t, p, step, &weighted, bins)?;
+                        add(t, p, step, &weighted, bins)?;
                     }
                 } else {
                     for (&id, v) in ids.iter().zip(&weighted) {
@@ -823,6 +847,10 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
                     target_arch = "aarch64"
                 ))]
                 if let Some(filter) = &mut dense {
+                    #[cfg(rastropy_bls_wide_trial)]
+                    {
+                        wide_trials += usize::from(filter.wide);
+                    }
                     // SAFETY: an admitted plan has the required CPU features. The
                     // scratch arrays accommodate every dense trial.
                     unsafe { filter.fill(&grid, count) };
@@ -881,6 +909,8 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
             ];
             out.push(fields);
         }
+        #[cfg(rastropy_bls_wide_trial)]
+        WIDE_TRIALS.fetch_add(wide_trials, std::sync::atomic::Ordering::Relaxed);
         Some(out)
     };
     let mut out = std::array::from_fn(|_| Vec::with_capacity(periods.len()));

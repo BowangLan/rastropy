@@ -10,6 +10,9 @@ use std::arch::x86_64::*;
 #[cfg(target_arch = "aarch64")]
 mod arm;
 mod weighted;
+#[cfg(all(target_arch = "x86_64", rastropy_avx512_intrinsics))]
+#[clippy::msrv = "1.89.0"]
+pub(super) mod wide;
 
 pub(super) fn available() -> bool {
     #[cfg(target_arch = "x86_64")]
@@ -61,6 +64,8 @@ impl Plan {
             count: vec![0.0; self.capacity],
             guard: self.guard,
             weights: self.weights,
+            #[cfg(all(target_arch = "x86_64", rastropy_avx512_intrinsics))]
+            wide: wide::available(),
         }
     }
 }
@@ -70,6 +75,28 @@ pub(super) struct Screen {
     count: Vec<f32>,
     guard: f32,
     weights: Option<weighted::Bounds>,
+    #[cfg(all(target_arch = "x86_64", rastropy_avx512_intrinsics))]
+    pub(super) wide: bool,
+}
+
+// With a = inside count, r = N - a, depth D and guarded dip F,
+// F >= D*a*r/N. A possible tie needs F² >= 2*best*a*r²/N² for
+// likelihood, or F² >= best²*a*r/N for SNR, up to rounding.
+// Avoid reciprocal-root estimates. A power-of-two margin covers the
+// few rounded products. Tiny best scores need no positive threshold.
+#[cfg(any(target_arch = "aarch64", rastropy_avx512_intrinsics))]
+#[inline]
+fn coefficient<const LIKELIHOOD: bool>(score: f64, total: f64) -> f32 {
+    let value = if LIKELIHOOD {
+        2.0 * score
+    } else {
+        score * score
+    };
+    if value < 1.0e-26 {
+        return 0.0;
+    }
+    let denominator = if LIKELIHOOD { total * total } else { total };
+    ((value / denominator) * (1.0 - 1.0 / 4096.0)) as f32
 }
 
 impl Screen {
@@ -84,6 +111,14 @@ impl Screen {
     ) {
         // SAFETY: the caller requires the corresponding CPU features, a
         // populated dense trial, and 0 < width < n within both capacities.
+        #[cfg(all(target_arch = "x86_64", rastropy_avx512_intrinsics))]
+        if self.wide {
+            // The worker also checked AVX-512F when it allocated this screen.
+            return match self.weights {
+                None => self.scan_wide::<LIKELIHOOD, false>(grid, n, width, peak),
+                Some(_) => self.scan_wide::<LIKELIHOOD, true>(grid, n, width, peak),
+            };
+        }
         match self.weights {
             None => self.scan_impl::<LIKELIHOOD, false>(grid, n, width, peak),
             Some(_) => self.scan_impl::<LIKELIHOOD, true>(grid, n, width, peak),
@@ -244,6 +279,32 @@ mod tests {
 
     fn supported() -> bool {
         available() && crate::timeseries_fp::supported()
+    }
+
+    #[cfg(any(target_arch = "aarch64", rastropy_avx512_intrinsics))]
+    #[test]
+    fn small_thresholds_counts_and_both_score_bounds() {
+        assert_eq!(coefficient::<true>(1e-28, 8192.0), 0.0);
+        assert_eq!(coefficient::<false>(1e-14, 8192.0), 0.0);
+        for n in [2, 3, 17, 144, 1025, 8191, 8192] {
+            for inside in 1..n {
+                let (w, r) = (inside as f64, (n - inside) as f64);
+                let q = w * r;
+                let total = n as f64;
+                assert_eq!(((w as f32) * (r as f32)) as f64, q);
+                for depth in [0.0, 1e-165, 1e-28, 1e-14, 1e-10, 0.5, 2.0, 1.2e13] {
+                    let minimum = (depth * q / total + 2e-14) as f32;
+                    let power = 0.5 * w * depth * depth;
+                    let snr = depth / (1. / w + 1. / r).sqrt();
+                    let cut_l = coefficient::<true>(power, total) * ((q as f32) * (r as f32));
+                    let cut_s = coefficient::<false>(snr, total) * (q as f32);
+                    for cut in [cut_l, cut_s] {
+                        assert!(cut == 0.0 || cut.is_normal());
+                        assert!(cut <= minimum * minimum);
+                    }
+                }
+            }
+        }
     }
 
     #[test]

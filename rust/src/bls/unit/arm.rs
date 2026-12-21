@@ -1,27 +1,8 @@
 //! A one-sided NEON filter for the ARM64 Astropy wheels.
 //! Preserve their fused fold and exact score. Only reject windows whose
 //! guarded squared dip cannot tie the current best (see arm_bls/PROOF.md).
-use super::{weighted, Grid, Peak, Screen};
+use super::{coefficient, weighted, Grid, Peak, Screen};
 use std::arch::aarch64::*;
-
-// With a = inside count, r = N - a, depth D and guarded dip F,
-// F >= D*a*r/N. A possible tie needs F² >= 2*best*a*r²/N² for
-// likelihood, or F² >= best²*a*r/N for SNR, up to rounding.
-// Avoid reciprocal-root estimates. A power-of-two margin covers the
-// few rounded products. Tiny best scores need no positive threshold.
-#[inline]
-fn coefficient<const LIKELIHOOD: bool>(score: f64, total: f64) -> f32 {
-    let value = if LIKELIHOOD {
-        2.0 * score
-    } else {
-        score * score
-    };
-    if value < 1.0e-26 {
-        return 0.0;
-    }
-    let denominator = if LIKELIHOOD { total * total } else { total };
-    ((value / denominator) * (1.0 - 1.0 / 4096.0)) as f32
-}
 
 impl Screen {
     // Precondition: NEON, admitted weights, fill completed for this dense
@@ -127,31 +108,6 @@ mod tests {
     use super::*;
     use crate::bls::unit::{available, Plan};
     use crate::bls::{search, Bin};
-
-    #[test]
-    fn small_thresholds_counts_and_both_score_bounds() {
-        assert_eq!(coefficient::<true>(1e-28, 8192.0), 0.0);
-        assert_eq!(coefficient::<false>(1e-14, 8192.0), 0.0);
-        for n in [2, 3, 17, 144, 1025, 8191, 8192] {
-            for inside in 1..n {
-                let (w, r) = (inside as f64, (n - inside) as f64);
-                let q = w * r;
-                let total = n as f64;
-                assert_eq!(((w as f32) * (r as f32)) as f64, q);
-                for depth in [0.0, 1e-165, 1e-28, 1e-14, 1e-10, 0.5, 2.0, 1.2e13] {
-                    let minimum = (depth * q / total + 2e-14) as f32;
-                    let power = 0.5 * w * depth * depth;
-                    let snr = depth / (1. / w + 1. / r).sqrt();
-                    let cut_l = coefficient::<true>(power, total) * ((q as f32) * (r as f32));
-                    let cut_s = coefficient::<false>(snr, total) * (q as f32);
-                    for cut in [cut_l, cut_s] {
-                        assert!(cut == 0.0 || cut.is_normal());
-                        assert!(cut <= minimum * minimum);
-                    }
-                }
-            }
-        }
-    }
 
     #[test]
     fn ordered_lanes_with_repeated_equal_and_empty_windows() {

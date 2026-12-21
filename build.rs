@@ -1,5 +1,6 @@
 fn main() {
     println!("cargo:rustc-check-cfg=cfg(rastropy_avx512_intrinsics)");
+    println!("cargo:rustc-check-cfg=cfg(rastropy_bls_wide_trial)");
     // AVX-512 intrinsics stabilized after our MSRV. Keep the AVX2 and
     // scalar implementations available on older compilers.
     if let Some(minor) = std::env::var_os("RUSTC")

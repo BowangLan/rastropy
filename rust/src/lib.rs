@@ -572,6 +572,11 @@ fn wcdm_integrals<'py>(
 #[pyfunction]
 fn build_info(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     let info = PyDict::new(py);
+    #[cfg(rastropy_bls_wide_trial)]
+    info.set_item(
+        "bls_wide_trials",
+        bls::WIDE_TRIALS.load(std::sync::atomic::Ordering::Relaxed),
+    )?;
     info.set_item("crate_version", env!("CARGO_PKG_VERSION"))?;
     info.set_item("debug_assertions", cfg!(debug_assertions))?;
     info.set_item("profile", env!("RASTROPY_PROFILE"))?;
