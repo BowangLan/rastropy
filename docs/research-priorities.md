@@ -155,13 +155,22 @@ The 80.48× fitting gain became **4.42×** from opening a local FITS file
 to closing the candidate CSV. The fastest solver now spends most of
 the job reading and preparing visits. Keep the exposure selection and
 the [magnitude conversion](benchmarks/infrared_survey/README.md#why-can-a-replay-differ-on-another-computer)
-fixed when comparing the numerical results. A separate control sample
-with comparable cadence, brightness and uncertainty would help estimate
-the background rate. The published flare hosts alone cannot establish it.
-The [field comparison](benchmarks/infrared_controls/METHOD.md)
-selects nearby NEWS sources on brightness, color and uncertainty
-before looking at their light curves. It measures follow-up work.
-The comparison sources can contain real flares.
+fixed when comparing the numerical results.
+
+The [field comparison](benchmarks/infrared_controls/README.md)
+matched 582 hosts to nearby NEWS sources on catalog brightness,
+color and error before inspecting the comparison light curves.
+Both implementations flagged the same 116 hosts and no neighbors.
+Only 278 neighbors had enough usable visits to fit. Requiring both
+members to have two visits left 276 pairs and 96 flagged hosts.
+Actual variability in the field is unknown.
+
+The search recovered 4 of 241 two-visit injections at four times
+the median error and 141 at eight times. The
+[coverage analysis](benchmarks/infrared_controls/REPORT.md#how-many-sources-had-enough-data)
+shows why counting detections alone can be misleading. A next
+comparison should test sensitivity across measured noise and cadence
+and report how many sources never reach the fitting step.
 
 For each population, report all of the following.
 

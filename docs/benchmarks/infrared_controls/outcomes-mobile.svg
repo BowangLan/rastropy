@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 410 690" width="410" height="690" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Which sources would get a closer look?</title>
+<desc id="summary">Among 582 pairs, the original search flagged 0 nearby sources and 116 published flare hosts. Overlap with the selected two visits occurred in 0 before an injection, 4 at four times and 141 at eight times the median error.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="410" height="690" rx="15" class="bg"/>
+<text x="19" y="35" class="ink" font-size="23" font-weight="730" text-anchor="start">Which sources would get</text>
+<text x="19" y="64" class="ink" font-size="23" font-weight="730" text-anchor="start">a closer look?</text>
+<text x="19" y="95" class="muted" font-size="15" font-weight="520" text-anchor="start">582 pairs  ·  WISE and NEOWISE</text>
+<text x="19" y="136" class="ink" font-size="19" font-weight="710" text-anchor="start">Flagged in the observations</text>
+<text x="19" y="161" class="ink" font-size="15" font-weight="450" text-anchor="start">Both bands bright for at least two visits</text>
+<line x1="19" x2="391" y1="335" y2="335" class="line"/>
+<text x="19" y="371" class="ink" font-size="19" font-weight="710" text-anchor="start">Two visits in each nearby source</text>
+<text x="19" y="396" class="ink" font-size="15" font-weight="450" text-anchor="start">How often did a flag overlap those visits?</text>
+<text x="19" y="198" class="ink" font-size="15" font-weight="620" text-anchor="start">Flare hosts</text>
+<text x="391" y="198" class="hit" font-size="15" font-weight="660" text-anchor="end">116 / 582   ·   19.9%</text>
+<rect x="19" y="214" width="372" height="16" rx="2" class="track"/>
+<rect x="19" y="214" width="74.1443" height="16" rx="2" class="hit"/>
+<rect x="80" y="221" width="26.9278" height="2" rx="0" class="ink"/>
+<rect x="80" y="217" width="2" height="10" rx="0" class="ink"/>
+<rect x="104.928" y="217" width="2" height="10" rx="0" class="ink"/>
+<text x="19" y="268" class="ink" font-size="15" font-weight="620" text-anchor="start">Nearby sources</text>
+<text x="391" y="268" class="change" font-size="15" font-weight="660" text-anchor="end">0 / 582   ·   0.0%</text>
+<rect x="19" y="284" width="372" height="16" rx="2" class="track"/>
+<rect x="19" y="284" width="0" height="16" rx="0" class="change"/>
+<rect x="18" y="291" width="2" height="2" rx="0" class="ink"/>
+<rect x="18" y="287" width="2" height="10" rx="0" class="ink"/>
+<rect x="18" y="287" width="2" height="10" rx="0" class="ink"/>
+<text x="19" y="433" class="ink" font-size="15" font-weight="620" text-anchor="start">Before injection</text>
+<text x="391" y="433" class="fill" font-size="15" font-weight="660" text-anchor="end">0 / 582   ·   0.0%</text>
+<rect x="19" y="449" width="372" height="16" rx="2" class="track"/>
+<rect x="19" y="449" width="0" height="16" rx="0" class="fill"/>
+<rect x="18" y="456" width="2" height="2" rx="0" class="ink"/>
+<rect x="18" y="452" width="2" height="10" rx="0" class="ink"/>
+<rect x="18" y="452" width="2" height="10" rx="0" class="ink"/>
+<text x="19" y="503" class="ink" font-size="15" font-weight="620" text-anchor="start">4 × median error</text>
+<text x="391" y="503" class="hit" font-size="15" font-weight="660" text-anchor="end">4 / 582   ·   0.7%</text>
+<rect x="19" y="519" width="372" height="16" rx="2" class="track"/>
+<rect x="19" y="519" width="2.5567" height="16" rx="1.27835" class="hit"/>
+<rect x="18.6392" y="526" width="6.47423" height="2" rx="0" class="ink"/>
+<rect x="18.6392" y="522" width="2" height="10" rx="0" class="ink"/>
+<rect x="23.1134" y="522" width="2" height="10" rx="0" class="ink"/>
+<text x="19" y="573" class="ink" font-size="15" font-weight="620" text-anchor="start">8 × median error</text>
+<text x="391" y="573" class="hit" font-size="15" font-weight="660" text-anchor="end">141 / 582   ·   24.2%</text>
+<rect x="19" y="589" width="372" height="16" rx="2" class="track"/>
+<rect x="19" y="589" width="90.1237" height="16" rx="2" class="hit"/>
+<rect x="95.3402" y="596" width="28.2062" height="2" rx="0" class="ink"/>
+<rect x="95.3402" y="592" width="2" height="10" rx="0" class="ink"/>
+<rect x="121.546" y="592" width="2" height="10" rx="0" class="ink"/>
+<text x="19" y="644" class="muted" font-size="14" font-weight="520" text-anchor="start">All bars span 0–100% of 582 pairs.</text>
+<text x="19" y="669" class="muted" font-size="14" font-weight="520" text-anchor="start">Whiskers show paired 95% intervals.</text>
+</svg>

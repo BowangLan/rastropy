@@ -1,0 +1,57 @@
+{
+  "astropy": "7.2.4",
+  "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "journal": "e39bcfdbf9dd34e9ad39c5d52118920364e4c7e6256b60e8164728a4bfc41ea0",
+  "local_platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "numpy": "2.5.5",
+  "power": {
+    "power": {
+      "ddd": {
+        "available": "X86_V4 baseline(X86_V2)",
+        "current": "baseline(X86_V2)"
+      }
+    }
+  },
+  "python": "3.12.16",
+  "results": {
+    "add4": {
+      "changed_candidates_or_dates": 0,
+      "changed_edge_arrays": 0,
+      "changed_scores": 0,
+      "changed_variability_flags": 0,
+      "max_relative_score": 0.0,
+      "objects": 582
+    },
+    "add8": {
+      "changed_candidates_or_dates": 0,
+      "changed_edge_arrays": 0,
+      "changed_scores": 43,
+      "changed_variability_flags": 0,
+      "max_relative_score": 1.3059172520111017e-15,
+      "objects": 582
+    },
+    "error": {
+      "changed": 1418,
+      "max_relative": 6.356071655681461e-15,
+      "max_ulp": 41,
+      "n": 21446
+    },
+    "flux": {
+      "changed": 1026,
+      "max_relative": 2.7755563843054364e-16,
+      "max_ulp": 2,
+      "n": 21446
+    },
+    "original": {
+      "changed_candidates_or_dates": 0,
+      "changed_edge_arrays": 0,
+      "changed_scores": 33,
+      "changed_variability_flags": 0,
+      "max_relative_score": 2.1385564729562985e-15,
+      "objects": 1164
+    },
+    "recorded": "a1447328e426e1b4b4f3126820d35ffd8104f3c3f88717b68f7d1bcc39e62560",
+    "visits": "1a006577eff917a4d3329f49aef94c3da6186e1d40d7637896282660e263bf9b"
+  },
+  "revision": "71bc20f5511670c816979fb0bb44d2d787b7dec7"
+}

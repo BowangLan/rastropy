@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 974 563" width="974" height="563" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Which sources can we fit?</title>
+<desc id="summary">Count of sources surviving each cut. In the archives, 582 hosts and 582 nearby sources. Through the W1 cut, 582 hosts and 575 nearby sources. After the W2 cut, 582 hosts and 464 nearby sources. At least one visit, 579 hosts and 312 nearby sources. Enough to fit, 565 hosts and 278 nearby sources. Four or more visits, 524 hosts and 241 nearby sources. Eight or more visits, 384 hosts and 212 nearby sources.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="974" height="563" rx="15" class="bg"/>
+<text x="30" y="45" class="ink" font-size="29" font-weight="725" text-anchor="start">Which sources can we fit?</text>
+<text x="30" y="76" class="muted" font-size="18" font-weight="475" text-anchor="start">582 pairs  ·  First two WISE bands</text>
+<rect x="30" y="100" width="16" height="13" rx="3" class="hit"/>
+<text x="54" y="112" class="ink" font-size="18" font-weight="640" text-anchor="start">Flare hosts</text>
+<rect x="234" y="100" width="16" height="13" rx="3" class="change"/>
+<text x="258" y="112" class="ink" font-size="18" font-weight="640" text-anchor="start">Nearby sources</text>
+<text x="30" y="159" class="ink" font-size="18" font-weight="520" text-anchor="start">In the archives</text>
+<rect x="280" y="135" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="135" width="595" height="14" rx="3" class="hit"/>
+<text x="944" y="149" class="hit" font-size="17" font-weight="690" text-anchor="end">582</text>
+<rect x="280" y="158" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="158" width="595" height="14" rx="3" class="change"/>
+<text x="944" y="172" class="change" font-size="17" font-weight="690" text-anchor="end">582</text>
+<text x="30" y="210" class="ink" font-size="18" font-weight="520" text-anchor="start">Through the W1 cut</text>
+<rect x="280" y="186" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="186" width="595" height="14" rx="3" class="hit"/>
+<text x="944" y="200" class="hit" font-size="17" font-weight="690" text-anchor="end">582</text>
+<rect x="280" y="209" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="209" width="587.844" height="14" rx="3" class="change"/>
+<text x="944" y="223" class="change" font-size="17" font-weight="690" text-anchor="end">575</text>
+<text x="30" y="261" class="ink" font-size="18" font-weight="520" text-anchor="start">After the W2 cut</text>
+<rect x="280" y="237" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="237" width="595" height="14" rx="3" class="hit"/>
+<text x="944" y="251" class="hit" font-size="17" font-weight="690" text-anchor="end">582</text>
+<rect x="280" y="260" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="260" width="474.364" height="14" rx="3" class="change"/>
+<text x="944" y="274" class="change" font-size="17" font-weight="690" text-anchor="end">464</text>
+<text x="30" y="312" class="ink" font-size="18" font-weight="520" text-anchor="start">At least one visit</text>
+<rect x="280" y="288" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="288" width="591.933" height="14" rx="3" class="hit"/>
+<text x="944" y="302" class="hit" font-size="17" font-weight="690" text-anchor="end">579</text>
+<rect x="280" y="311" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="311" width="318.969" height="14" rx="3" class="change"/>
+<text x="944" y="325" class="change" font-size="17" font-weight="690" text-anchor="end">312</text>
+<text x="30" y="363" class="ink" font-size="18" font-weight="710" text-anchor="start">Enough to fit</text>
+<rect x="280" y="339" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="339" width="577.62" height="14" rx="3" class="hit"/>
+<text x="944" y="353" class="hit" font-size="17" font-weight="690" text-anchor="end">565</text>
+<rect x="280" y="362" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="362" width="284.21" height="14" rx="3" class="change"/>
+<text x="944" y="376" class="change" font-size="17" font-weight="690" text-anchor="end">278</text>
+<text x="30" y="414" class="ink" font-size="18" font-weight="520" text-anchor="start">Four or more visits</text>
+<rect x="280" y="390" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="390" width="535.704" height="14" rx="3" class="hit"/>
+<text x="944" y="404" class="hit" font-size="17" font-weight="690" text-anchor="end">524</text>
+<rect x="280" y="413" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="413" width="246.383" height="14" rx="3" class="change"/>
+<text x="944" y="427" class="change" font-size="17" font-weight="690" text-anchor="end">241</text>
+<text x="30" y="465" class="ink" font-size="18" font-weight="520" text-anchor="start">Eight or more visits</text>
+<rect x="280" y="441" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="441" width="392.577" height="14" rx="3" class="hit"/>
+<text x="944" y="455" class="hit" font-size="17" font-weight="690" text-anchor="end">384</text>
+<rect x="280" y="464" width="595" height="14" rx="3" class="track"/>
+<rect x="280" y="464" width="216.735" height="14" rx="3" class="change"/>
+<text x="944" y="478" class="change" font-size="17" font-weight="690" text-anchor="end">212</text>
+<line x1="30" x2="944" y1="492" y2="492" class="line"/>
+<text x="30" y="521" class="ink" font-size="17" font-weight="540" text-anchor="start">Each visit needs three clean exposures. We fit sources with at least two visits.</text>
+<text x="30" y="546" class="muted" font-size="16" font-weight="480" text-anchor="start">The two-visit flare injection needs four visits, including one on either side.</text>
+</svg>

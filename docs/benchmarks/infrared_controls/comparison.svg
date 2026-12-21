@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 974 448" width="974" height="448" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">How much time goes into the fits?</title>
+<desc id="summary">FITS to CSV took 1.73 s with Astropy and 403.92 ms with Rastropy. Bayesian Blocks took 1.34 s with Astropy and 16.78 ms with Rastropy.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="974" height="448" rx="15" class="bg"/>
+<text x="29" y="48" class="ink" font-size="29" font-weight="730" text-anchor="start">How much time goes into the fits?</text>
+<text x="29" y="82" class="muted" font-size="18" font-weight="500" text-anchor="start">439,871 exposures  ·  1,686 fits  ·  Eight paired rounds  ·  Median CPU time</text>
+<text x="29" y="131" class="ink" font-size="19" font-weight="710" text-anchor="start">FITS to CSV</text>
+<text x="945" y="131" class="rust" font-size="20" font-weight="700" text-anchor="end">4.29× faster</text>
+<text x="29" y="166" class="stock" font-size="17" font-weight="630" text-anchor="start">Astropy</text>
+<rect x="145" y="151" width="673" height="18" rx="2" class="track"/>
+<rect x="145" y="151" width="673" height="18" rx="2" class="stock"/>
+<text x="945" y="166" class="ink" font-size="18" font-weight="630" text-anchor="end">1.73 s</text>
+<text x="29" y="202" class="rust" font-size="17" font-weight="630" text-anchor="start">Rastropy</text>
+<rect x="145" y="187" width="673" height="18" rx="2" class="track"/>
+<rect x="145" y="187" width="157.473" height="18" rx="2" class="rust"/>
+<text x="945" y="202" class="ink" font-size="18" font-weight="630" text-anchor="end">403.92 ms</text>
+<line x1="29" x2="945" y1="233" y2="233" class="line"/>
+<text x="29" y="266" class="ink" font-size="19" font-weight="710" text-anchor="start">Bayesian Blocks</text>
+<text x="945" y="266" class="rust" font-size="20" font-weight="700" text-anchor="end">80.10× faster</text>
+<text x="29" y="301" class="stock" font-size="17" font-weight="630" text-anchor="start">Astropy</text>
+<rect x="145" y="286" width="673" height="18" rx="2" class="track"/>
+<rect x="145" y="286" width="523.103" height="18" rx="2" class="stock"/>
+<text x="945" y="301" class="ink" font-size="18" font-weight="630" text-anchor="end">1.34 s</text>
+<text x="29" y="337" class="rust" font-size="17" font-weight="630" text-anchor="start">Rastropy</text>
+<rect x="145" y="322" width="673" height="18" rx="2" class="track"/>
+<rect x="145" y="322" width="6.54305" height="18" rx="2" class="rust"/>
+<text x="945" y="337" class="ink" font-size="18" font-weight="630" text-anchor="end">16.78 ms</text>
+<line x1="29" x2="945" y1="368" y2="368" class="line"/>
+<text x="29" y="402" class="ink" font-size="19" font-weight="690" text-anchor="start">Both flagged 116 hosts and 0 nearby sources. All boundaries matched.</text>
+<text x="29" y="430" class="muted" font-size="16" font-weight="510" text-anchor="start">All four bars start at zero and use the same scale. No injections enter the timing.</text>
+</svg>

@@ -356,6 +356,39 @@ experiment cannot measure a survey false alarm rate.
 [Download the interactive light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_survey/compare.html) ·
 [Check why another CPU can change the CSV](docs/benchmarks/infrared_survey/README.md#why-can-a-replay-differ-on-another-computer)
 
+### How often did the search flag nearby sources?
+
+We paired 582 of those hosts with nearby sources of similar catalog
+brightness, color and uncertainty. On **439,871 exposures**, the
+full search took **1.73 CPU seconds with Astropy and 404 ms with
+Rastropy**. Both flagged the same 116 hosts and no nearby sources.
+Only 278 nearby sources had enough visits to fit. Their true
+variability is unknown.
+
+<details>
+<summary>Compare the times, coverage and recovery of injected flares</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_controls/comparison-mobile.svg">
+  <img src="docs/benchmarks/infrared_controls/comparison.svg" alt="The full FITS-to-CSV search was 4.29 times faster with Rastropy. The Bayesian Blocks fits alone were 80.10 times faster.">
+</picture>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_controls/coverage-mobile.svg">
+  <img src="docs/benchmarks/infrared_controls/coverage.svg" alt="Of 582 pairs, 565 hosts and 278 comparison sources retained at least two usable visits.">
+</picture>
+
+On the 241 comparison curves with at least four visits, we brightened
+two consecutive visits in both bands. Both methods recovered **4 of
+241** events at four times the median error and **141 of 241** at
+eight times. Zero unaltered flags cannot establish a false-positive
+rate without labels.
+
+</details>
+
+[See the observations and timing intervals](docs/benchmarks/infrared_controls/README.md) ·
+[Download the interactive matched light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_controls/compare.html)
+
 ### What about millions of short light curves?
 
 Screening **two million simulated sources** took **17 min 56 s with

@@ -19,9 +19,9 @@ from examples import infrared_search as app
 
 HERE = study.HERE
 EVIDENCE = HERE / "evidence"
-REVISION = ""
-JOURNAL = ""
-RUN = None
+REVISION = "71bc20f5511670c816979fb0bb44d2d787b7dec7"
+JOURNAL = "e39bcfdbf9dd34e9ad39c5d52118920364e4c7e6256b60e8164728a4bfc41ea0"
+RUN = 50749358277
 
 
 def sources(files, revision):

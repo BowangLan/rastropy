@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WISE and NEOWISE · Bayesian Blocks on matched sources</title>
+<style>
+:root {
+  --bg:#f6f8fb; --surface:#fff; --ink:#112d43; --muted:#476276; --rail:#dfe8ef;
+  --stock:#265e9f; --rust:#b71e4b; --host:#006d61; --field:#a44618; --flag:#d9efe9;
+  --focus:#6261d4; --injected:#8646ab; --grid:#d7e2e8; --accent:#203f54;
+}
+@media(prefers-color-scheme:dark){
+  :root {
+    --bg:#0f2132; --surface:#142c40; --ink:#f5f9ff; --muted:#b4cadc; --rail:#314b60;
+    --stock:#8fc8ff; --rust:#ff91af; --host:#5cdec9; --field:#ffb381; --flag:#1b4b4a;
+    --focus:#b2b6ff; --injected:#dfacfe; --grid:#41596d; --accent:#d2e8fc;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1048px;padding:30px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.13;letter-spacing:-.03em;margin:.4em 0}
+h2{font-size:1.23rem;line-height:1.3}
+h3{font-size:1.05rem}
+p{margin:.54em 0}
+p,small,span,label,summary,footer,select{overflow-wrap:anywhere}
+.kicker{letter-spacing:.12em;text-transform:uppercase;font-size:.76rem;font-weight:730;color:var(--muted)}
+small,.note,footer,.name{font-size:.88rem;color:var(--muted)}
+button,select{font:inherit;font-weight:600;font-size:.94rem;cursor:pointer;color:var(--ink);border:1px solid var(--grid);border-radius:8px;background:var(--surface);padding:.53em .88em;min-height:42px;min-width:0;max-width:100%}
+button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:hover,select:hover{border-color:var(--muted)}
+button[aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.65;cursor:default}
+nav,.switch,.controls,.inline,.legend,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{margin:20px 0 16px}
+nav button{font-size:1rem}
+.cards,.twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card,details{background:var(--surface);border:1px solid var(--grid);border-radius:13px;padding:18px}
+h2+p{margin-bottom:.8em}
+.caption,.label,.controls label{display:block;font-size:.86rem;font-weight:600;color:var(--muted)}
+.controls{gap:14px;align-items:end;margin-top:18px}
+.controls select{display:block;margin-top:4px}
+.controls label{min-width:0}
+select{width:100%}
+.controls label:nth-child(2){flex:1;min-width:min(220px,100%)}
+.stat{display:grid;grid-template-columns:1fr auto;gap:5px 8px;margin-top:14px;align-items:baseline}
+.stat .track{grid-column:span 2}
+.stat span{font-weight:580}
+.track{width:100%;height:11px;border-radius:2px;background:var(--rail)}
+.track i{display:block;height:100%;border-radius:inherit;background:currentColor}
+.host{color:var(--host)}
+.field{color:var(--field)}
+.stock{color:var(--stock)}
+.rust{color:var(--rust)}
+#pair-note{margin:18px 0 0}
+#strength{margin-top:12px}
+.inline{justify-content:space-between}
+#injection{margin:.5em 0 1em}
+.legend{gap:6px 18px;font-size:.87rem;color:var(--muted);margin:.6em 0 1em}
+.legend span{display:flex;align-items:center;gap:.45em}
+.legend i{height:12px;width:16px;background:var(--flag);border:1px solid var(--host);display:inline-block}
+.legend i.line{height:3px;border:0;background:var(--muted)}
+.legend i.event{width:12px;height:12px;background:none;border:2px solid var(--injected);border-radius:50%}
+.chart{width:100%;display:block}
+.chart text{font:13px system-ui,sans-serif;fill:var(--muted)}
+.chart .band{font-weight:720;fill:currentColor}
+.outcome{font-size:1.05rem;font-weight:670}
+.empty{min-height:145px;display:grid;align-content:center;text-align:center;color:var(--muted)}
+details{margin:15px 0}
+summary{font-weight:650;cursor:pointer}
+.scroll{overflow:auto}
+table{border-collapse:collapse;margin:10px 0;width:100%;white-space:nowrap;font-size:.88rem}
+td,th{text-align:right;border-bottom:1px solid var(--grid);padding:6px}
+th:first-child,td:first-child{text-align:left}
+.cost{margin:18px 0}
+.cost h3,.cost h2{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.bar{display:grid;grid-template-columns:100px 1fr 104px;align-items:center;gap:9px;margin:17px 0}
+.bar .track{height:18px}
+.bar b:last-child{text-align:right}
+#minimum{margin:8px 0 16px}
+#opportunity .stat{grid-template-columns:1fr auto}
+#opportunity .stat b{text-align:right}
+#opportunity .track{height:14px}
+#kept{margin:14px 0}
+footer{margin:20px 0 5px}
+a{color:var(--stock)}
+@media(max-width:760px){
+  main{padding:19px}
+  .twocol,.cards{grid-template-columns:1fr;gap:12px}
+  .card,details{padding:14px}
+  .cards .stat{grid-template-columns:165px 1fr 178px;align-items:center}
+  .cards .track{grid-column:auto;grid-row:1;grid-column:2}
+  .stat b{text-align:right}
+}
+@media(max-width:535px){
+  .cards .stat{grid-template-columns:1fr auto}
+  .cards .track{grid-row:auto;grid-column:span 2}
+  .controls{gap:10px}
+  .controls label,.controls label:nth-child(2){width:100%;flex:auto}
+  .controls .switch{width:100%}
+  .controls button{flex:1}
+  main{padding:13px}
+  .stat{font-size:.91rem}
+  h2{font-size:1.12rem}
+  nav,.switch{gap:6px}
+  nav button,button,select{font-size:.89rem;padding:.5em .64em}
+  .bar{grid-template-columns:76px 1fr 88px;font-size:.89rem}
+}
+@media(max-width:360px){
+  body{font-size:.92rem}
+  .card,details{padding:11px}
+  .cards .stat{font-size:.84rem}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="kicker">WISE + NEOWISE · Bayesian Blocks</div>
+<h1>What did the flare search flag?</h1>
+<p id="intro"></p>
+<nav aria-label="Comparison">
+<button id="sources" aria-pressed="true" aria-controls="science">Matched sources</button>
+<button id="timings" aria-pressed="false" aria-controls="costs">Astropy vs. Rastropy</button>
+<button id="sampling" aria-pressed="false" aria-controls="opportunity">Coverage</button>
+</nav>
+<section id="science">
+<div class="cards">
+  <article class="card">
+    <h2>Unaltered light curves</h2>
+    <p class="note">A lead needs two consecutive bright visits in both bands.</p>
+    <div id="leads"></div>
+  </article>
+  <article class="card">
+    <h2>Simulated flares in nearby sources</h2>
+    <p class="note">How often did a lead overlap the two chosen visits?</p>
+    <div id="recovery"></div>
+  </article>
+</div>
+<p class="note" id="aggregate"></p>
+<div class="controls">
+<label>Browse by outcome
+  <select id="subset">
+    <option value="all">All pairs</option>
+    <option value="both">Both flagged</option>
+    <option value="host">Host only</option>
+    <option value="field">Nearby source only</option>
+    <option value="neither">Neither flagged</option>
+    <option value="new4">New hit at 4×</option>
+    <option value="new8">New hit at 8×</option>
+    <option value="missed">Miss at 8×</option>
+    <option value="short">Too short to inject</option>
+  </select>
+</label>
+<label>Flare host and parent ID<select id="object"></select></label>
+<div class="switch">
+<button id="prev" aria-label="Previous matching pair">← Previous</button>
+<button id="next" aria-label="Next matching pair">Next →</button>
+</div>
+</div>
+<p id="pair-note" class="note"></p>
+<div class="switch" id="strength" role="group" aria-label="Nearby source">
+  <button id="original" aria-pressed="true">As observed</button>
+  <button id="add4" aria-pressed="false">Add 4×</button>
+  <button id="add8" aria-pressed="false">Add 8×</button>
+</div>
+<p id="injection" role="status"></p>
+<div class="legend">
+  <span><i></i>Selected run</span>
+  <span><i class="line"></i>Block mean</span>
+  <span id="event-key"><i class="event"></i>Injection visits</span>
+</div>
+<div class="twocol" id="curves"></div>
+<p class="note">Each dot shows one visit with its error. Each band uses its own flux scale relative to a source at magnitude 12. Both panels use the same dates in modified Julian days (MJD). The lines show the mean flux in each block, including gaps.</p>
+<details><summary>Check the individual visits</summary>
+<p class="note">Flux and uncertainty are rounded here. The fits used all stored digits.</p>
+<div id="visit-table"></div>
+</details>
+<details><summary>How the search works</summary>
+<p>Each matched pair contains a catalog flare host and a nearby NEWS source of similar W1 and W2 brightness, color and uncertainty. We matched them before fitting any comparison light curve. The comparison can contain real flares.</p>
+<p>Bayesian Blocks divides each band into intervals of similar brightness. We combine faint blocks to estimate the baseline. A candidate requires two successive visits above baseline in both bands. We retain the highest-scoring run.</p>
+<p>For four or more visits, we added four or eight times each band’s median visit error to the same two consecutive interior visits. A hit requires the selected run and the two visits to overlap by at least half their union. A new hit also requires that the original search missed those visits.</p>
+<p>All matched pairs remain in the denominator, even if no injection or fit was possible. All bars above span 0–100%.</p>
+</details>
+</section>
+<section id="opportunity" hidden>
+<h2>How much data survived?</h2>
+<p id="retained"></p>
+<div class="card">
+<h3>Minimum visits for both members of a pair</h3>
+<div class="switch" id="minimum" role="group" aria-label="Minimum visits per member">
+<button id="min0" aria-pressed="true">All pairs</button>
+<button id="min2" aria-pressed="false">2+</button>
+<button id="min4" aria-pressed="false">4+</button>
+<button id="min8" aria-pressed="false">8+</button>
+</div>
+<div id="condition" aria-live="polite"></div>
+<p class="note">Each bar shows the proportion flagged among the selected pairs, from 0 to 100%. Requiring more visits changes which sources enter the comparison. The original search and thresholds stay fixed.</p>
+</div>
+<h3 id="kept">Sources remaining after each cut</h3>
+<div id="cutflow"></div>
+<p class="note">Each row includes the preceding cuts. A visit needs at least three clean exposures. Fitting needs two visits. Placing the artificial event between other visits needs four. No missing data were filled in.</p>
+</section>
+<section id="costs" hidden>
+<h2>Same FITS table, same candidates</h2>
+<p id="work"></p>
+<div class="switch" role="group" aria-label="Timing measure">
+<button id="cpu" aria-pressed="true">CPU time</button>
+<button id="wall" aria-pressed="false">Elapsed time</button>
+</div>
+<div id="estimates" aria-live="polite"></div>
+<p class="note">Both charts use the same scale from zero. Median times and paired ratios use eight rounds on one logical CPU with the public Linux x86-64 wheel, CPython 3.12.16, Astropy 7.2.4 and NumPy 2.5.5. One warm-up round is excluded.</p>
+<details><summary>Inspect all rounds and repeat checks</summary>
+<p>Each round measures the same job twice per implementation in separate processes. We withhold a comparison if either 95% repeat interval extends outside 0.95–1.05.</p>
+<div id="diagnostics"></div>
+</details>
+</section>
+<footer>Flaires · NEWS · IRSA · WISE and NEOWISE.
+<a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/infrared_controls">Data, methods and uncertainties</a></footer>
+<noscript>Enable JavaScript to explore the measurements. The linked report also provides the results as tables.</noscript>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict"
+const $=id=>document.getElementById(id)
+const data=JSON.parse($("records").textContent)
+const sources=data.sources,counts=data.stats.counts,n=counts.n
+const num=x=>x.toLocaleString("en-US"), fmt=x=>Number(x.toPrecision(4)).toString()
+const share=v=>(100*v/n).toFixed(1)+"%"
+const modes=["original","add4","add8"]
+const names={stock:"Astropy",control:"Repeat A",rust:"Rastropy",repeat:"Repeat R"}
+let visible=[],mode="original",clock="cpu"
+const group=(ids,active)=>ids.forEach(id=>$(id).setAttribute("aria-pressed",id===active))
+function stat(k,name,kind){
+  const v=counts[k]
+  return `<div class="stat"><span>${name}</span><b class="${kind}">${v} / ${n} · ${share(v)}</b>
+    <div class="track"><i class="${kind}" style="width:${100*v/n}%"></i></div></div>`
+}
+function introduction(){
+  $("intro").textContent=`Astropy and Rastropy flagged the same ${counts.host_flag} of ${n} published flare hosts and ${counts.field_flag} of ${n} nearby sources. Only ${counts.field_fit} nearby sources had enough visits to fit. Their true variability is unknown.`
+  $("leads").innerHTML=stat("host_flag","Flare hosts","host")+stat("field_flag","Nearby sources","field")
+  $("recovery").innerHTML=stat("preexisting","Before injection","note")+
+    stat("hit4","4× median error","host")+stat("hit8","8× median error","host")
+  $("aggregate").textContent=`Bars show shares of all ${n} pairs. ${counts.attempted} nearby sources had enough visits for an injection. ${counts.new4} hits at 4× and ${counts.new8} at 8× were new at those visits.`
+  $("work").textContent=`The unaltered search reads ${num(data.inputs[0])} exposures, performs ${num(data.fits)} fits and writes a CSV. All ${num(data.edges)} returned edges agreed. The injections were checked separately.`
+}
+function categories(x){
+  const host=x.host.original.date!==null,other=x.field.original.date!==null
+  const outcome=host?(other?"both":"host"):(other?"field":"neither")
+  return ["all",outcome,x.start===null?"short":x.hit8?"":"missed",
+    x.hit4&&!x.previous?"new4":"",x.hit8&&!x.previous?"new8":""]
+}
+const matching=k=>sources.filter(x=>categories(x).includes(k))
+const current=()=>visible[$("object").selectedIndex]
+function list(){
+  visible=matching($("subset").value)
+  $("object").replaceChildren(...visible.map(s=>new Option(s.host.name+" · "+s.id,String(s.id))))
+  if($("subset").value==="all"){
+    const first=visible.findIndex(s=>s.host.times.length>=2&&s.start!==null)
+    if(first>=0)$("object").selectedIndex=first
+  }
+  $("prev").disabled=$("next").disabled=visible.length<2
+  update()
+}
+function step(direction){
+  $("object").selectedIndex=($("object").selectedIndex+direction+visible.length)%visible.length
+  update()
+}
+function table(labels,rows){
+  const h=labels.map(s=>"<th scope='col'>"+s+"</th>").join("")
+  const body=rows.map(row=>"<tr>"+row.map(s=>"<td>"+s+"</td>").join("")+"</tr>").join("")
+  return `<div class="scroll" tabindex="0"><table><thead><tr>${h}</tr></thead><tbody>${body}</tbody></table></div>`
+}
+function visits(series,key,label,mark){
+  const d=series[key]
+  if(!series.times.length)return `<p>${label} · No retained visits</p>`
+  const lines=series.times.map((t,j)=>{
+    const chosen=d.selected && j>=d.selected[0] && j<d.selected[1]
+    const placed=mark!==null && (j===mark||j===mark+1)
+    return [j+1,t.toFixed(3),series.counts[j],...[0,1].flatMap(i=>[
+      fmt(d.flux[i][j]),fmt(series.errors[i][j])
+    ]),chosen?"Yes":"—",placed?"Yes":"—"]
+  })
+  return "<h3>"+label+"</h3>"+table(
+    ["Visit","MJD","Exposures","W1","Error","W2","Error","Selected","Target"],lines)
+}
+const text=(x,y,value,anchor="start",color="")=>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${color}">${value}</text>`
+const line=(x,y,u,v,stroke,width=1)=>
+  `<line x1="${x}" x2="${u}" y1="${y}" y2="${v}" stroke="${stroke}" stroke-width="${width}"/>`
+function trace(series,key,mark,dates,w){
+  const d=series[key],t=series.times
+  const [low,high]=dates,l=59,r=w-9
+  const x=v=>l+(r-l)*(v-low)/(high-low)
+  const time=j=>j===0?t[0]:j===t.length?t.at(-1):(t[j-1]+t[j])/2
+  let plot=""
+  for(let i=0;i<2;i++){
+    const f=d.flux[i],s=series.errors[i]
+    const top=18+141*i,bot=top+94
+    const lower=Math.min(...f.map((v,j)=>v-s[j])),upper=Math.max(...f.map((v,j)=>v+s[j]))
+    const y=v=>bot-(v-lower)*(bot-top)/(upper-lower||1)
+    if(d.selected){
+      const [a,b]=d.selected
+      plot+=`<rect x="${x(t[a])-4}" y="${top-6}" width="${8+x(t[b-1])-x(t[a])}" height="${bot-top+12}" fill="var(--flag)" rx="3"/>`
+    }
+    plot+=text(3,top+51,"W"+(i+1),"start","band")
+    for(const v of [lower,upper]){
+      const word=Math.abs(v)<0.001 || Math.abs(v)>=1000? v.toExponential(0):Number(v.toPrecision(3))
+      plot+=line(l,y(v),r,y(v),"var(--grid)")+text(l-6,y(v)+4,word,"end")
+    }
+    if(d.cuts.length){
+      const cuts=d.cuts[i]
+      for(let j=1;j<cuts.length;j++){
+        const a=cuts[j-1],b=cuts[j],mean=f.slice(a,b).reduce((x,y)=>x+y,0)/(b-a)
+        plot+=line(x(time(a)),y(mean),x(time(b)),y(mean),"var(--muted)",2)
+      }
+    }
+    f.forEach((v,j)=>{
+      const u=x(t[j]),h=y(v)
+      const label=`Visit ${j+1} · MJD ${t[j].toFixed(3)} · W${i+1} ${fmt(v)} ± ${fmt(s[j])}`
+      plot+=line(u,y(v+s[j]),u,y(v-s[j]),"currentColor",1.35)
+      if(mark!==null&&(j===mark||j===mark+1)){
+        plot+=`<circle cx="${u}" cy="${h}" r="6.6" fill="none" stroke="var(--injected)" stroke-width="1.7"/>`
+      }
+      plot+=`<circle cx="${u}" cy="${h}" r="3.25" fill="currentColor"><title>${label}</title></circle>`
+    })
+  }
+  const ticks=w<355?2:3
+  for(let j=0;j<=ticks;j++){
+    const value=low+(high-low)*j/ticks
+    plot+=text(x(value),283,Math.round(value),j===0?"start":j===ticks?"end":"middle")
+  }
+  return `<svg class="chart" role="img" viewBox="0 0 ${w} 292" aria-label="W1 and W2 on ${t.length} dates. ${description(d,t)}">${plot}</svg>`
+}
+function description(d,t){
+  if(t.length<2)return "Too few visits to fit"
+  if(!d.selected)return "No lead"
+  const [a,b]=d.selected
+  return `Visits ${a+1}–${b} · Peak MJD ${d.date.toFixed(1)}`
+}
+function draw(){
+  if($("science").hidden||!visible.length)return
+  const s=current()
+  const dates=s.host.times.concat(s.field.times)
+  const lo=Math.min(...dates),hi=Math.max(...dates),pad=Math.max(50,.05*(hi-lo))
+  for(const [name,key,mark] of [["host","original",null],["field",mode,s.start]]){
+    const g=$(name+"-trace")
+    const elem=s[name]
+    if(!elem.times.length)g.innerHTML='<div class="empty">No retained visits</div>'
+    else g.innerHTML=trace(elem,key,mark,[lo-pad,hi+pad],Math.max(235,Math.floor(g.clientWidth)))
+  }
+}
+function panel(s,label,name,key){
+  const target=s[name]
+  const summary=description(target[key],target.times)
+  return `<article class="card">
+    <h2 class="${name}">${label}</h2><div class="name">${target.name}</div>
+    <p class="note">${target.clean} clean exposures · ${target.times.length} visits</p>
+    <div id="${name}-trace" class="${name}"></div>
+    <p class="outcome">${summary}</p></article>`
+}
+function update(){
+  const s=current(),a=s.start
+  if(a===null)mode="original"
+  for(const k of modes.slice(1))$(k).disabled=a===null
+  group(modes,mode)
+  $("event-key").hidden=a===null
+  $("pair-note").textContent=`Pair ${$("object").selectedIndex+1} of ${visible.length} · ${s.separation.toFixed(1)} arcsec apart · Catalog peak for the host at MJD ${s.published.toFixed(1)}`
+  let note
+  if(a===null)note="This nearby source has fewer than four visits. It stays in the totals without an injection."
+  else if(mode==="original")note=`The two rings in each band mark visits ${a+1} and ${a+2} of the nearby source. ${s.previous?"The observed lead already overlaps these visits.":"No lead met the overlap test there."}`
+  else {
+    const level=mode.at(-1)
+    const verdict=s["hit"+level]?(s.previous?"Recovered, with an overlap before injection.":"New recovery."):"The search missed the injected event."
+    note=`Added ${level}× each band’s median error at visits ${a+1} and ${a+2} of the nearby source. ${verdict}`
+  }
+  $("injection").textContent=note
+  $("curves").innerHTML=panel(s,"Published flare host","host","original")+panel(s,
+    mode==="original"?"Nearby source":"Nearby source + injection","field",mode)
+  $("visit-table").innerHTML=visits(s.host,"original","Published host",null)+visits(s.field,mode,"Nearby source",a)
+  draw()
+}
+const time=s=>s<1?(s*1000).toFixed(2)+" ms":s.toFixed(2)+" s"
+const interval=([m,a,b])=>`${m.toFixed(3)} (${a.toFixed(3)}–${b.toFixed(3)})`
+function timing(){
+  group(["cpu","wall"],clock)
+  const scale=Math.max(...["stock","rust"].map(k=>data.costs[clock].median[k]))
+  let content="",audit=""
+  for(const [label,key] of [["Full FITS to CSV search",clock],["Bayesian Blocks fits","fit_"+clock]]){
+    const stat=data.costs[key],m=stat.median,d=stat.decision
+    const verdict=d==="Withheld"?"Unstable repeats":d==="Faster"?stat.ratio[0].toFixed(2)+"× faster":
+      d==="Slower"?stat.ratio[0].toFixed(2)+"× as fast":"Inconclusive"
+    let bars=""
+    for(const k of ["stock","rust"]){
+      bars+=`<div class="bar"><b class="${k}">${names[k]}</b><div class="track">
+        <i class="${k}" style="width:${100*m[k]/scale}%"></i></div><b>${time(m[k])}</b></div>`
+    }
+    const note=d==="Withheld"?"A repeat check failed. No speedup claim.":`Paired time ratio and 95% interval · ${interval(stat.ratio)}`
+    content+=`<article class="card cost"><h2>${label}<span class="${d==="Faster"?"rust":""}">${verdict}</span></h2>
+      ${bars}<p class="note">${note}</p></article>`
+    const lines=Array.from({length:9},(_,i)=>{
+      const batch=data.rounds.filter(r=>r.round===i)
+      return [i||"Warm-up",...Object.keys(names).map(k=>time(batch.find(r=>r.arm===k)[key]/1e9))]
+    })
+    audit+=`<h3>${label}</h3>${table(["Round",...Object.values(names)],lines)}
+      <p>Astropy / repeat · ${interval(stat.checks.stock)}<br>Rastropy / repeat · ${interval(stat.checks.rust)}</p>`
+  }
+  $("estimates").innerHTML=content
+  $("diagnostics").innerHTML=audit
+}
+function minimum(count){
+  const cov=data.coverage
+  const s=cov.subsets.find(v=>v.minimum===count)
+  group(cov.subsets.map(v=>"min"+v.minimum),"min"+count)
+  const rate=(kind,label)=>{
+    const v=s[kind],pct=100*v/s.pairs
+    return `<div class="stat"><span>${label}</span><b class="${kind}">${v} / ${s.pairs} · ${pct.toFixed(1)}%</b>
+      <div class="track"><i class="${kind}" style="width:${pct}%"></i></div></div>`
+  }
+  $("condition").innerHTML=s.pairs?
+    rate("host","Flare hosts")+rate("field","Nearby sources")+
+    `<p>${s.both} pairs flagged on both sides · ${s.host_only} host only · ${s.field_only} nearby only · ${s.neither} neither</p>`:
+    "<p>No pair has that many visits for both sources.</p>"
+}
+function coverage(){
+  const c=data.coverage
+  $("retained").textContent=`Of ${n} pairs, ${c.visits.host[2]} hosts and ${c.visits.field[2]} nearby sources had at least two visits. The main comparison keeps every pair, including those with too few observations to fit.`
+  const cuts=Object.entries(data.stage_labels).map(([k,label])=>{
+    const {host:h,field:f}=c.retention[k]
+    return [label,num(h.exposures),h.sources,num(f.exposures),f.sources]
+  })
+  $("cutflow").innerHTML=table(["Through this step","Host exposures","Hosts","Nearby exposures","Nearby sources"],cuts)
+  minimum(0)
+}
+for(const row of data.coverage.subsets)$("min"+row.minimum).onclick=()=>minimum(row.minimum)
+const tabs=["sources","timings","sampling"]
+for(const k of tabs)$(k).onclick=()=>{
+  group(tabs,k)
+  $("science").hidden=k!=="sources"
+  $("costs").hidden=k!=="timings"
+  $("opportunity").hidden=k!=="sampling"
+  if(k==="sources")draw()
+  else if(k==="timings")timing()
+  else coverage()
+}
+for(const k of ["cpu","wall"])$(k).onclick=()=>{clock=k;timing()}
+for(const k of modes)$(k).onclick=()=>{mode=k;update()}
+$("object").onchange=update
+$("subset").onchange=()=>{mode="original";list()}
+$("prev").onclick=()=>step(-1)
+$("next").onclick=()=>step(1)
+for(const option of $("subset").options){
+  const n=matching(option.value).length
+  option.disabled=!n
+  option.textContent+=" ("+n+")"
+}
+introduction()
+list()
+window.addEventListener("resize",draw)
+</script>
+</body>
+</html>

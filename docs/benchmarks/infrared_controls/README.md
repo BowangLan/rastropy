@@ -7,6 +7,47 @@ of similar color, brightness and measurement quality. We kept each
 pair even if a light curve was too short to fit. The comparison sources
 have **unknown variability**. A flag could be a genuine flare.
 
+## Astropy vs. Rastropy on the 582 pairs
+
+<picture>
+  <source media="(max-width: 640px)" srcset="comparison-mobile.svg">
+  <img src="comparison.svg" alt="CPU times. The full FITS to CSV search took 1.73 seconds with Astropy and 404 ms with Rastropy. The fits took 1.34 seconds and 16.8 ms.">
+</picture>
+
+Both programs wrote identical files on the measurement host.
+The median paired speedup was **4.29×** for the entire job and
+**80.10×** for the 1,686 Bayesian Blocks fits. The fits start
+after the program has already read and stacked the exposures.
+[Timings and repeat checks](REPORT.md) include elapsed and CPU
+time, memory, and eight independent paired rounds on one CPU.
+
+[Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_controls/compare.html)
+and open it locally to inspect both light curves, change the
+injection strength, filter by coverage or check the timing rounds.
+The page contains the data and works offline.
+
+## Do the same cuts find the added flares?
+
+<picture>
+  <source media="(max-width: 640px)" srcset="outcomes-mobile.svg">
+  <img src="outcomes.svg" alt="Both implementations flagged 116 hosts and zero nearby sources in 582 pairs. Of 241 injections they recovered four at four times the median error and 141 at eight times.">
+</picture>
+
+Of 116 flagged hosts, 109 had a peak within 90 days of the published
+date. **No nearby source triggered a flag.** The Wilson 95% interval
+for flags among all 582 matches runs from 0 to 0.66%. We have no
+ground truth for variability in these sources. This interval cannot
+estimate a false-positive rate.
+
+Only 241 nearby sources could receive a two-visit signal with data
+on both sides. Of those 241, **4 (1.66%)** were recovered when
+both visits brightened by four times each band's median error,
+and **141 (58.51%)** at eight times. These tests add flux to stacked
+visits and leave their measurement errors unchanged.
+
+[Inspection and sensitivity by coverage](REPORT.md#how-many-sources-had-enough-data) ·
+[Each pair and injection](outcomes.csv) · [Timing rounds](visits.csv)
+
 [Selection and outcomes fixed before fitting](METHOD.md) ·
 [Host decisions](selection.csv) · [Matched sources](pairs.csv) ·
 [Eligible choices](eligible.csv) · [Data credits](METHOD.md#data-credit)
@@ -72,7 +113,8 @@ uv run --locked --no-sync python -m docs.benchmarks.infrared_controls.sample --c
 ## Repeat the measurement
 
 On Linux x86-64 with uv 0.13.13 use a clean checkout of the measurement
-revision and a new directory. The [workflow](../../../.github/workflows/infrared-controls.yml)
+[revision](https://github.com/BowangLan/rastropy/tree/71bc20f5511670c816979fb0bb44d2d787b7dec7)
+and a new directory. The [workflow](../../../.github/workflows/infrared-controls.yml)
 runs the same command. The [launcher](measure.sh) downloads the
 [public wheel](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd)
 and checks its digest, requirements and installed files.
@@ -88,3 +130,17 @@ Only unmodified observations enter the timing rounds. The
 [verifier](verify.py) checks the journal, complete outputs, dispatch
 and worker state. It can replay the fits using the exact visits from
 the runner independently of local magnitude conversion.
+
+## Check the published results
+
+Use the current checkout and a full Git history to verify the
+[hosted comparison](https://github.com/BowangLan/rastropy/actions/runs/50749358277).
+The first command checks the source files, reconstructs the visits,
+refits all three searches and regenerates the report in memory.
+The second compares a new local conversion of magnitudes to fluxes
+with the archived visits. [Low bits can change across processors](REPORT.md#did-the-method-change-any-outcomes).
+
+```sh
+uv run --locked --no-sync python -m docs.benchmarks.infrared_controls.charts --check --git --prepare --refit
+uv run --locked --no-sync python -m docs.benchmarks.infrared_controls.photometry
+```
