@@ -198,9 +198,14 @@ A [separate single-visit list](benchmarks/infrared_alerts/README.md)
 recovered 9.57% of simulated 90-day starts and brought recovery for
 180 days from 0.71% to 18.38%. It added 16 alerts among 582 known
 hosts and none among 582 nearby sources. Brightening W1 alone also
-triggered alerts on one source where W2 was already high. Check the
-individual exposures behind each alert and test sensitivity to flare
-shape. Real-time searches need a baseline estimated from past data.
+triggered alerts on one source where W2 was already high.
+
+[Dividing each visit's exposures](benchmarks/wise_split/README.md)
+recovered only five of the 16 extra alerts in both alternating halves.
+Four repeated in all 32 random splits. Some targets remained bright
+on both sides but lost to another peak. Check sensitivity to flare
+shape and to ranking. Real-time searches need a baseline estimated
+from past data.
 
 For each population, report all of the following.
 

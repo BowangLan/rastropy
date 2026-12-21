@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Can both halves of a WISE visit recover an alert?</title>
+<style>
+:root{--bg:#f4f8fb;--paper:white;--ink:#142e43;--muted:#435f76;--line:#d2dfeb;--track:#dfe9f1;--a:#245fa5;--b:#ab2964;--hit:#027465;--other:#a44712;--soft:#e5f4f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1c2a;--paper:#14293c;--ink:#eff6ff;--muted:#b8cde0;--line:#355269;--track:#365168;--a:#94caff;--b:#ff9bbc;--hit:#57d6c2;--other:#ffb682;--soft:#1b403f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:990px;margin:auto;padding:20px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,4vw,33px);line-height:1.18;margin:5px 0 8px}h2{font-size:20px;line-height:1.3}h3{font-size:15px}
+header small{font-weight:680;font-size:12px;letter-spacing:.12em}small,.note,label,footer{font-size:14px;color:var(--muted)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:15px 0;padding:17px}
+.note{margin:8px 0 0}.flex,.legend{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}.flex{justify-content:space-between}
+.legend{font-weight:590;font-size:14px;margin:11px 0}
+.legend i{display:inline-block;background:var(--track);width:12px;height:12px;border-radius:2px;margin-right:5px}
+.legend .hit,#grid .hit{background:var(--hit)}.legend .other,#grid .other{background:var(--other)}
+select,button{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;cursor:pointer;font:600 14px/1.35 system-ui}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}select{width:100%;padding:8px;margin-top:3px}
+a,.a{color:var(--a)}.b{color:var(--b)}
+#roll{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
+#roll div,.side{background:var(--bg);padding:12px;border-radius:9px}
+#roll div:first-child{background:var(--soft);color:var(--hit)}#roll b{font-size:26px;line-height:1.2}#roll span{display:block;color:var(--ink);font-size:15px;font-weight:650}
+.matrix{display:grid;grid-template-columns:118px 41px 44px minmax(0,1fr) 69px;gap:6px;align-items:center}
+.head{font-size:13px;margin:6px 0 3px;padding:0 6px;text-align:center;color:var(--muted)}
+.head span:first-child{text-align:left}.head span:last-child{text-align:right}
+button.matrix{border:1px solid transparent;width:100%;padding:4px 5px;text-align:left;font-size:14px}
+button.matrix:hover{border-color:var(--hit)}
+button.matrix[aria-pressed=true]{background:var(--soft);border-color:var(--hit)}
+.matrix strong{text-align:right}.matrix>.dot{height:12px;width:12px;border-radius:50%;justify-self:center;background:var(--track)}
+.cells{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px}.cells i{background:var(--track);height:15px;border-radius:2px}
+.choose,.sides{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin-top:13px}
+.choose label{min-width:0;font-weight:640}
+.sides{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 5px}
+.side p{font-size:15px;font-weight:660;margin:6px 0 2px}
+.verdict{font-weight:700;font-size:17px;margin-top:11px}
+.yes{color:var(--hit)}.no{color:var(--other)}
+#plot svg{display:block;width:100%;font-size:12px;color:var(--muted)}
+#plot h3{margin-top:18px}.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.controls button{padding:7px 10px}summary{cursor:pointer;font-weight:640}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+.scroll{max-width:100%;overflow:auto}table{width:100%;min-width:480px;border-collapse:collapse;text-align:right;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+@media(max-width:645px){
+ body{font-size:15px}main{padding:11px}section{padding:12px;margin:11px 0}h2{font-size:18px}
+ .note,small,footer,label,.legend{font-size:13px}
+ #roll{grid-template-columns:1fr;gap:4px}#roll div{display:flex;align-items:center;justify-content:space-between;padding:6px 9px}
+ #roll span{font-size:14px}#roll b{font-size:17px;order:1}
+ .choose{grid-template-columns:1fr;gap:6px}
+ .matrix{grid-template-columns:99px 27px 30px minmax(0,1fr) 45px;gap:3px}button.matrix{font-size:13px;padding:6px 2px}
+ .cells{gap:1px}.cells i{border-radius:0;height:16px}.head{padding:0 3px;font-size:12px}
+ .sides{gap:6px}.side{padding:9px}.side p{font-size:14px}.side small{display:block}
+ select,.controls button{font-size:13px}
+}
+@media(max-width:460px){
+ .matrix{grid-template-columns:95px 31px 34px 1fr 45px;row-gap:4px}.head span:nth-child(4){font-size:0}
+ button.matrix{padding:6px 3px}.cells{grid-column:1/-1;grid-row:2;gap:1.5px}.cells i{height:11px}
+ button.matrix strong{grid-column:5}.matrix>.dot{height:11px;width:11px}
+}
+@media(max-width:360px){main{padding:8px}section{padding:10px}.sides{grid-template-columns:1fr}.matrix{grid-template-columns:91px 30px 34px 1fr 45px}}
+</style>
+<main>
+<header><small>WISE / NEOWISE · 16 SINGLE-VISIT ALERTS</small>
+<h1>Do both halves pick the same visit?</h1>
+<p>We split each visit’s exposures into two groups and repeated the search separately. Both groups had to select the original visit. Astropy and Rastropy agreed on every fit.</p></header>
+<section>
+<h2>Which alerts repeat?</h2>
+<div id="roll">
+<div><b id="alternate"></b><span>Alternating exposures</span></div>
+<div><b id="early"></b><span>Earlier vs later</span></div>
+<div><b id="spread"></b><span>32 random splits</span></div>
+</div>
+<p class="note">Select a host to see its measurements below. Each colored strip shows the same 32 random splits in order.</p>
+<div class="legend"><span><i class="hit"></i>Same visit</span><span><i class="other"></i>Bright, other choice</span><span><i></i>Miss</span></div>
+<div class="matrix head" aria-hidden="true"><span>Host</span><span>Alt.</span><span>Time</span><span>Random splits</span><span>Hits</span></div>
+<div id="grid" role="group" aria-label="Host and number of same-visit reviews out of 32 random splits"></div>
+<p class="note">Orange marks splits where both bands were bright on both sides, but another visit or run took priority. These are repeated tests of the same data.</p>
+</section>
+<section id="inspect">
+<h2>Inspect the exposures</h2>
+<div class="choose">
+<label>Host<select id="host"></select></label>
+<label>Split<select id="split"></select></label>
+</div>
+<div class="controls"><button id="example">See a competing visit</button><button id="consistent">See a stable alert</button></div>
+<div aria-live="polite">
+<div class="verdict" id="decision"></div><p class="note" id="summary"></p>
+<div class="sides" id="results"></div>
+</div>
+<div id="plot"></div>
+<p class="note">Time since the first exposure in the target visit. Circles are half A and squares are half B. Lines show the propagated error of each measurement. Flux equals one at magnitude 12. The detector uses medians and uncertainties from the whole visit in each half, and fits the complete light curve.</p>
+<details><summary>Exposure table and assignment</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Individual exposures"><table><thead><tr><th>Group</th><th>MJD</th><th>W1 flux ± error</th><th>W2 flux ± error</th></tr></thead><tbody id="list"></tbody></table></div></details>
+</section>
+<footer>Only visits with six or more accepted exposures were split. Shared calibration or background can affect both groups. <a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/wise_split">Results, code and data credits</a></footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict"
+const $=id=>document.getElementById(id),data=JSON.parse($("records").textContent)
+const counts=data.splits.map((_,i)=>data.hosts.filter(r=>r.outcomes[i].same).length)
+const random=counts.slice(2)
+$("alternate").textContent=counts[0]+"/16"
+$("early").textContent=counts[1]+"/16"
+$("spread").textContent=`${Math.min(...random)}–${Math.max(...random)}/16`
+const kind=t=>t.same?"hit":t.high?"other":""
+const grid=$("grid")
+data.hosts.forEach((q,i)=>{
+  const r=q.outcomes, row=document.createElement("button")
+  $("host").add(new Option(q.name,i))
+  row.className="matrix"
+  row.setAttribute("aria-controls","inspect")
+  const description=k=>r[k].same?"same visit":r[k].high?"bright but not selected":"miss"
+  row.setAttribute("aria-label",`${q.short}. Alternating, ${description(0)}. Time, ${description(1)}. ${q.count} of 32 random splits matched.`)
+  row.innerHTML=`<span>${q.short}</span><i class="dot ${kind(r[0])}"></i><i class="dot ${kind(r[1])}"></i><span class="cells">${r.slice(2).map(t=>`<i class="${kind(t)}"></i>`).join("")}</span><strong>${q.count}/32</strong>`
+  row.onclick=()=>{select(i,0);$("host").focus({preventScroll:true});$("inspect").scrollIntoView({block:"start"})}
+  grid.append(row)
+})
+data.splits.forEach((t,i)=>$("split").add(new Option(i===0?"Alternating":i===1?"Earlier vs later":"Random "+(i-1),i)))
+const current=()=>data.hosts[+$("host").value]
+const active=()=>current().outcomes[+$("split").value]
+function light(){
+  const q=current(),p=active(),a=new Set(p.A)
+  const limit=q.t.length-1, origin=q.t[0], last=q.t[limit]
+  const holder=$("plot"), w=Math.max(200,Math.floor(holder.getBoundingClientRect().width)), narrow=w<500
+  const x0=54,x1=w-19,bottom=149,h=186
+  holder.replaceChildren()
+  for(let b=0;b<2;b++){
+    const y=q.y[b], e=q.e[b]
+    const low=Math.min(...y.map((d,i)=>d-e[i])), high=Math.max(...y.map((d,i)=>d+e[i]))
+    const g=x=>x0+(x-origin)/(last-origin)*(x1-x0)
+    const pos=v=>bottom-6-(v-low)/(high-low)*(bottom-20)
+    const title=`W${b+1} · Flux during the target visit`
+    const svg=[]
+    for(const v of [low,(low+high)/2,high]){
+      svg.push(`<text x="${x0-9}" y="${pos(v)+4}" text-anchor="end" fill="currentColor">${v.toPrecision(3)}</text><path d="M${x0} ${pos(v)}H${x1}" stroke="var(--line)"/>`)
+    }
+    const steps=narrow?2:4
+    for(let j=0;j<=steps;j++){
+      const dt=(last-origin)*j/steps
+      const label=j===0?"0 hours":(dt*24).toFixed(1)+" h"
+      svg.push(`<text x="${g(origin+dt)}" y="174" fill="currentColor" text-anchor="${j===0?"start":j===steps?"end":"middle"}">${label}</text>`)
+    }
+    y.forEach((v,i)=>{
+      const tx=g(q.t[i]),ty=pos(v),which=a.has(i)?"a":"b",color=`var(--${which})`
+      const r=narrow&&limit>24?2.3:3.5
+      const symbol=which==="a"?`<circle cx="${tx}" cy="${ty}" r="${r}"/>`:`<rect x="${tx-r}" y="${ty-r}" width="${2*r}" height="${2*r}"/>`
+      svg.push(`<g class="${which}" fill="${color}"><title>Half ${which.toUpperCase()} · ${q.t[i].toFixed(6)} MJD · ${v.toPrecision(6)} ± ${e[i].toPrecision(3)}</title><path d="M${tx} ${pos(v+e[i])}V${pos(v-e[i])}" stroke="${color}" stroke-width="1.3"/>${symbol}</g>`)
+    })
+    const heading=document.createElement("h3")
+    heading.textContent=title
+    holder.append(heading)
+    holder.insertAdjacentHTML("beforeend",`<svg role="img" aria-label="${title}, ${y.length} measurements in ${((last-origin)*24).toFixed(1)} hours. Values in the exposure table." viewBox="0 0 ${w} ${h}">${svg.join("")}</svg>`)
+  }
+}
+function render(){
+  const row=current(),trial=active()
+  Array.from(grid.children).forEach((el,i)=>el.setAttribute("aria-pressed",String(i===+$("host").value)))
+  $("decision").textContent=trial.same?"Both halves selected the original visit":trial.high?"Bright in both halves, but another choice won":"The alert did not repeat in both halves"
+  $("decision").className="verdict "+(trial.same?"yes":"no")
+  $("summary").textContent=`Visit ${row.target+1} · MJD ${row.date.toFixed(2)} · ${row.t.length} exposures · ${row.count} matches in 32 random splits. With all exposures in the retained visits the result was “${row.retained.toLowerCase()}”.`
+  $("results").innerHTML=trial.sides.map((s,j)=>{
+    const arm=j?"B":"A", total=j?row.t.length-trial.A.length:trial.A.length
+    const bright=s.high.map((t,i)=>"W"+(i+1)+(t?" high":" below cut"))
+    const where=s.index===null?s.category==="Run"?"Two-visit run":"No alert":s.category+" · #"+(s.index+1)
+    return `<div class="side"><h3 class="${arm.toLowerCase()}">${j?"■":"●"} Half ${arm} · ${total} exposures</h3><p>${where}</p><small>${bright.join(" · ")} at the target</small></div>`
+  }).join("")
+  $("list").innerHTML=row.t.map((t,i)=>{
+    const arm=trial.A.includes(i)?"A":"B"
+    return `<tr><td class="${arm.toLowerCase()}">${arm}</td><td>${t.toFixed(6)}</td>${[0,1].map(b=>`<td>${row.y[b][i].toPrecision(6)} ± ${row.e[b][i].toPrecision(3)}</td>`).join("")}</tr>`
+  }).join("")
+  light()
+}
+function select(i,j){$("host").value=String(i);$("split").value=String(j);render()}
+$("host").onchange=$("split").onchange=render
+$("example").onclick=()=>select(data.hosts.findIndex(x=>x.id===6433586),0)
+$("consistent").onclick=()=>select(data.hosts.findIndex(x=>x.count===32),0)
+select(0,0)
+window.addEventListener("resize",light)
+</script>
+</html>

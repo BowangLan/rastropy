@@ -499,6 +499,9 @@ For a 90-day flare only 12.79% of starts had a visit inside and another
 outside. The extra review found 74.81% of those. On unmodified data,
 15 of the 16 additional host alerts fell within 90 days of the catalog
 date. These dates come from related observations.
+When we [split the exposures](docs/benchmarks/wise_split/README.md)
+between two light curves, only **5 of 16** alerts picked the original
+visit in both halves.
 
 [Explore the dates and one-band controls](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_alerts/compare.html)
 or [run the example on 317,755 exposures](docs/benchmarks/infrared_alerts/README.md#compare-the-methods-on-your-machine).

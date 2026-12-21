@@ -30,6 +30,11 @@ late. Counts are per source. Those dates and our measurements come from
 related WISE data. We cannot identify a new astrophysical event from
 this check alone.
 
+A [separate exposure check](../wise_split/README.md) split each
+visit into alternating measurements. Only **5 of 16** extra alerts
+repeated at the same visit on both sides. Four repeated in every
+one of 32 random splits.
+
 | Sample | Sources | With enough visits to fit | Original candidates | Extra alerts | Date matches before → after |
 |---|---:|---:|---:|---:|---:|
 | Published hosts | 582 | 565 | 116 | 16 | 109 → 124 |

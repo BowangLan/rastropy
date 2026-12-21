@@ -1,0 +1,17 @@
+parent,name,near,visit,date,exposures,visits,retained,available,restricted,alternate_left,alternate_right,alternate_left_high,alternate_right_high,alternate_both_high,alternate_both,early_left,early_right,early_left_high,early_right_high,early_both_high,early_both,random,random_high
+2762262,J125628.49-071845.5,1,4,56843.56805123499,24,21,20,1,Same visit,Same visit,Same visit,1,1,1,1,Same visit,Same visit,1,1,1,1,32,32
+3167956,J141537.79+374406.4,1,13,58488.605085254996,18,21,21,1,Same visit,Same visit,No alert,1,0,0,0,No alert,Same visit,0,1,0,0,6,10
+3273366,J193357.32+654016.8,1,5,57565.607300204996,52,19,19,1,Same visit,Same visit,Same visit,1,1,1,1,Same visit,Same visit,1,1,1,1,32,32
+3277549,J235410.21+162837.0,1,16,59188.80113105,11,21,21,1,Same visit,No alert,Same visit,0,1,0,0,Run,No alert,1,0,0,0,6,9
+3571065,J195455.75+522045.6,1,15,59153.23850921,20,20,20,1,Same visit,No alert,Same visit,0,1,0,0,Same visit,Same visit,1,1,1,1,11,19
+3716081,J043128.08-040627.2,1,7,57629.56756599501,14,20,20,1,Same visit,Same visit,Same visit,1,1,1,1,Same visit,No alert,1,0,0,0,30,31
+4117418,J022215.45+373115.5,1,5,57412.80301656,10,18,17,1,Same visit,Same visit,Same visit,1,1,1,1,Same visit,Same visit,1,1,1,1,32,32
+4568680,J040118.89+721933.0,1,2,58893.28906958,15,4,2,1,No alert,No alert,No alert,0,0,0,0,No alert,No alert,0,0,0,0,0,0
+6433586,J141548.80+090354.8,0,7,57574.535908255,12,17,13,1,Same visit,Other visit,Same visit,1,1,1,0,Same visit,Other visit,1,1,1,0,6,27
+8890595,J131854.38+611152.9,1,12,58816.57618528,21,19,10,1,No alert,No alert,Same visit,0,1,0,0,Same visit,No alert,1,0,0,0,0,0
+14247538,J021443.11+102533.3,1,10,57962.18374765,7,17,12,1,No alert,Same visit,No alert,1,0,0,0,No alert,No alert,0,0,0,0,3,3
+14367916,J163641.60+092458.9,1,8,58700.77527083,15,15,12,1,Same visit,Same visit,Same visit,1,1,1,1,Same visit,Same visit,1,1,1,1,32,32
+21894252,J081438.96-023324.0,1,1,59151.23529324,11,6,6,1,Same visit,Same visit,No alert,1,0,0,0,No alert,Same visit,0,1,0,0,3,4
+31701770,J134011.15+422933.8,1,6,57379.35319074,15,21,14,1,No alert,No alert,No alert,0,0,0,0,No alert,Same visit,0,1,0,0,0,0
+33341878,J165020.08+190240.3,1,11,58338.57586013,15,20,20,1,Same visit,No alert,No alert,0,0,0,0,Same visit,No alert,1,0,0,0,1,1
+34080438,J182418.47+634352.8,1,5,57684.442141945,66,18,16,1,Same visit,Same visit,No alert,1,0,0,0,Same visit,Same visit,1,1,1,1,7,7
