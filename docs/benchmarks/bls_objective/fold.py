@@ -101,7 +101,7 @@ def binaries(stars):
     return rows
 
 
-def data(stars, gaia):
+def fields(gaia):
     """No survey queries at viewing time, no search or thresholding in JavaScript."""
     raw = signals.load()
     groups = {k: [] for k in signals.CASES}
@@ -109,9 +109,10 @@ def data(stars, gaia):
         name = row["source"]
         series, _ = study.prepare(row["index"], row["case"], rows=(name, raw[name]))
         groups[row["case"]].append(pair(row, series))
-    groups["known"] = binaries(stars)
-    for k, rows in groups.items():
-        require(
-            [r["index"] for r in rows] == list(range(33 if k == "known" else 64)), "source order"
-        )
+    for rows in groups.values():
+        require([r["index"] for r in rows] == list(range(64)), "source order")
     return groups
+
+
+def data(stars, gaia):
+    return dict(fields(gaia), known=binaries(stars))

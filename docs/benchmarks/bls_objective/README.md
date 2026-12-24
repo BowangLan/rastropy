@@ -32,6 +32,46 @@ new systems. On [45,673 later measurements](../score_forecast/README.md),
 the SNR solution for this star selected 41 observations with a dimming
 contrast of +0.655. The rotation test could not pass on these dates.
 
+## Does SNR recover more eclipses at new positions?
+
+**Yes, with far more candidates to review.** We injected eclipses into
+the ZTF photometry of 64 Gaia positions. At four times each source's
+median error, SNR recovered **32 of 64** and likelihood **21**. SNR
+kept all 21 and gained 11, a change of +17.2 percentage points
+(95% interval +7.8 to +26.6).
+
+<picture>
+  <source media="(max-width: 640px)" srcset="recovery-mobile.svg">
+  <img src="recovery.svg" alt="At four times the reference depth, likelihood recovered 21 of 64 injected eclipses and SNR 32. Without injections, likelihood left 1 lead and SNR 44. After shuffling, likelihood left 0 and SNR 44.">
+</picture>
+
+Without an injection, SNR left **44 of 64** positions to review and
+likelihood left one. SNR also left 44 after we shuffled the brightness
+measurements in time, which removes any periodic signal. Passing the
+cuts with SNR is therefore weak evidence for an eclipse.
+
+| 4× injections or controls | Likelihood | SNR |
+|---|---:|---:|
+| Recovered, every position searched | 21 | **32** |
+| Recovered, after the variability screen | 19 | **29** |
+| Unaltered positions left to review, with the screen | 0 | 5 |
+| Shuffled positions left to review, with the screen | 0 | 4 |
+
+The variability screen kept most of the gain with much less review.
+It passed 39 of the 64 injected light curves and 7 of the 64 unaltered
+ones. We shuffled each source once, so these counts do not
+give a false alarm rate.
+
+[Every scenario and later check](FIELD.md) · [Paired changes](field-pairs.csv) ·
+[All 768 fits](field-outcomes.csv) ·
+[Download the interactive light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_objective/survey.html)
+and open the file locally.
+
+Astropy and Rastropy agreed on every fit. Over all 383 eligible
+searches, the CPU totals were **4,170 minutes with Astropy and 207 with
+Rastropy**. We ran each search once per library, so we report no
+speedup interval here. The repeated measurements below do.
+
 ## How fast is the same SNR search?
 
 <picture>

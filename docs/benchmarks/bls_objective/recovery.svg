@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 974 641" width="974" height="641" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Which eclipses did we recover?</title>
+<desc id="summary">Recovered injections out of 64 Gaia positions. At four times the reference depth scale, likelihood recovered 21 and depth SNR recovered 32. 21 with both, 11 only with SNR, 0 only with likelihood.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="974" height="641" rx="15" class="bg"/>
+<text x="30" y="45" class="ink" font-size="29" font-weight="730" text-anchor="start">Which eclipses did we recover?</text>
+<text x="30" y="76" class="muted" font-size="18" font-weight="500" text-anchor="start">64 Gaia positions  ·  ZTF observations</text>
+<rect x="30" y="99" width="17" height="13" rx="3" class="hit"/>
+<text x="55" y="111" class="ink" font-size="18" font-weight="630" text-anchor="start">Likelihood</text>
+<rect x="235" y="99" width="17" height="13" rx="3" class="change"/>
+<text x="260" y="111" class="ink" font-size="18" font-weight="630" text-anchor="start">Depth SNR</text>
+<text x="30" y="162" class="ink" font-size="18" font-weight="530" text-anchor="start">2× depth</text>
+<rect x="302" y="138" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="138" width="80.0156" height="14" rx="3" class="hit"/>
+<text x="944" y="151" class="hit" font-size="17" font-weight="680" text-anchor="end">9</text>
+<rect x="302" y="161" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="161" width="204.484" height="14" rx="3" class="change"/>
+<text x="944" y="174" class="change" font-size="17" font-weight="680" text-anchor="end">23</text>
+<text x="30" y="219" class="ink" font-size="18" font-weight="720" text-anchor="start">4× depth</text>
+<rect x="302" y="195" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="195" width="186.703" height="14" rx="3" class="hit"/>
+<text x="944" y="208" class="hit" font-size="17" font-weight="680" text-anchor="end">21</text>
+<rect x="302" y="218" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="218" width="284.5" height="14" rx="3" class="change"/>
+<text x="944" y="231" class="change" font-size="17" font-weight="680" text-anchor="end">32</text>
+<text x="30" y="276" class="ink" font-size="18" font-weight="530" text-anchor="start">8× depth</text>
+<rect x="302" y="252" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="252" width="320.062" height="14" rx="3" class="hit"/>
+<text x="944" y="265" class="hit" font-size="17" font-weight="680" text-anchor="end">36</text>
+<rect x="302" y="275" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="275" width="346.734" height="14" rx="3" class="change"/>
+<text x="944" y="288" class="change" font-size="17" font-weight="680" text-anchor="end">39</text>
+<text x="30" y="333" class="ink" font-size="18" font-weight="530" text-anchor="start">4× with a detection limit</text>
+<rect x="302" y="309" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="309" width="168.922" height="14" rx="3" class="hit"/>
+<text x="944" y="322" class="hit" font-size="17" font-weight="680" text-anchor="end">19</text>
+<rect x="302" y="332" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="332" width="266.719" height="14" rx="3" class="change"/>
+<text x="944" y="345" class="change" font-size="17" font-weight="680" text-anchor="end">30</text>
+<text x="30" y="392" class="ink" font-size="19" font-weight="690" text-anchor="start">At 4× depth</text>
+<text x="221" y="392" class="ink" font-size="18" font-weight="550" text-anchor="start">21 both    ·    11 SNR only    ·    0 likelihood only    ·    32 neither</text>
+<text x="30" y="425" class="muted" font-size="16" font-weight="480" text-anchor="start">A recovery needs the first peak within one frequency step and all post-search cuts.</text>
+<line x1="30" x2="944" y1="447" y2="447" class="line"/>
+<text x="30" y="482" class="ink" font-size="21" font-weight="690" text-anchor="start">Leads to review without injections</text>
+<text x="30" y="528" class="ink" font-size="18" font-weight="530" text-anchor="start">Unaltered photometry</text>
+<rect x="302" y="504" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="504" width="8.89062" height="14" rx="3" class="hit"/>
+<text x="944" y="517" class="hit" font-size="17" font-weight="680" text-anchor="end">1</text>
+<rect x="302" y="527" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="527" width="391.188" height="14" rx="3" class="change"/>
+<text x="944" y="540" class="change" font-size="17" font-weight="680" text-anchor="end">44</text>
+<text x="30" y="584" class="ink" font-size="18" font-weight="530" text-anchor="start">Shuffled photometry</text>
+<rect x="302" y="560" width="569" height="14" rx="3" class="track"/>
+<text x="944" y="573" class="hit" font-size="17" font-weight="680" text-anchor="end">0</text>
+<rect x="302" y="583" width="569" height="14" rx="3" class="track"/>
+<rect x="302" y="583" width="391.188" height="14" rx="3" class="change"/>
+<text x="944" y="596" class="change" font-size="17" font-weight="680" text-anchor="end">44</text>
+<text x="30" y="621" class="muted" font-size="16" font-weight="480" text-anchor="start">Each bar spans 0–64. A lead warrants inspection. Its true status is unknown.</text>
+</svg>
