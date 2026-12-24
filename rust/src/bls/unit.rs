@@ -9,6 +9,8 @@ use std::arch::x86_64::*;
 
 #[cfg(target_arch = "aarch64")]
 mod arm;
+#[cfg(all(target_arch = "x86_64", any(test, rastropy_bls_dense_trial)))]
+mod dense;
 mod weighted;
 #[cfg(all(target_arch = "x86_64", rastropy_avx512_intrinsics))]
 #[clippy::msrv = "1.89.0"]
@@ -121,6 +123,8 @@ impl Screen {
                 Some(_) => self.scan_wide::<LIKELIHOOD, true>(grid, n, width, peak),
             };
         }
+        #[cfg(target_arch = "x86_64")]
+        let width = std::iter::once(width);
         match self.weights {
             None => self.scan_impl::<LIKELIHOOD, false>(grid, n, width, peak),
             Some(_) => self.scan_impl::<LIKELIHOOD, true>(grid, n, width, peak),
@@ -150,7 +154,7 @@ impl Screen {
         &self,
         grid: &Grid,
         n: usize,
-        width: usize,
+        widths: impl Iterator<Item = usize>,
         peak: &mut Peak,
     ) {
         let w = grid.total_weight;
@@ -176,99 +180,103 @@ impl Screen {
                 (score * scale) as f32
             })
         };
-        let mut b = target(peak.score);
         // Slicing makes capacity checks explicit before any vector loads.
         let d = self.dip[..n].as_ptr();
         let c = self.count[..n].as_ptr();
-        // SAFETY: starts i through i+7 and their ends are inside the
-        // slices above. Every call below has i + 8 <= n - width.
-        let screen = |i: usize, b: __m256| {
-            let delta = _mm256_sub_ps(_mm256_loadu_ps(d.add(i + width)), _mm256_loadu_ps(d.add(i)));
-            let a = _mm256_sub_ps(_mm256_loadu_ps(c.add(i + width)), _mm256_loadu_ps(c.add(i)));
-            let diff = _mm256_add_ps(delta, guard);
-            if WEIGHTED {
-                let inside = _mm256_max_ps(_mm256_sub_ps(a, margin), floor);
-                let outside = _mm256_max_ps(_mm256_sub_ps(total_lower, a), _mm256_setzero_ps());
-                let q = _mm256_mul_ps(inside, outside);
-                let factor = if LIKELIHOOD {
-                    _mm256_mul_ps(q, outside)
+        for width in widths {
+            // The masked or scalar tail of the previous width may have improved the peak.
+            let mut b = target(peak.score);
+            // SAFETY: starts i through i+7 and their ends are inside the
+            // slices above. Every call below has i + 8 <= n - width.
+            let screen = |i: usize, b: __m256| {
+                let delta =
+                    _mm256_sub_ps(_mm256_loadu_ps(d.add(i + width)), _mm256_loadu_ps(d.add(i)));
+                let a = _mm256_sub_ps(_mm256_loadu_ps(c.add(i + width)), _mm256_loadu_ps(c.add(i)));
+                let diff = _mm256_add_ps(delta, guard);
+                if WEIGHTED {
+                    let inside = _mm256_max_ps(_mm256_sub_ps(a, margin), floor);
+                    let outside = _mm256_max_ps(_mm256_sub_ps(total_lower, a), _mm256_setzero_ps());
+                    let q = _mm256_mul_ps(inside, outside);
+                    let factor = if LIKELIHOOD {
+                        _mm256_mul_ps(q, outside)
+                    } else {
+                        q
+                    };
+                    let abs = _mm256_andnot_ps(_mm256_set1_ps(-0.0), diff);
+                    let left = _mm256_mul_ps(diff, abs);
+                    return _mm256_cmp_ps::<_CMP_GE_OQ>(left, _mm256_mul_ps(factor, b));
+                }
+                let rest = _mm256_sub_ps(wf, a);
+                // For a valid window a * rest <= N²/4 <= 2^24, so this
+                // product of integer counts is exact in f32. With the SNR
+                // objective the guarded dip divided by sqrt(a * rest)
+                // bounds the score divided by sqrt(N) from above, before
+                // the rsqrt approximation. The target includes its margin.
+                let count = if LIKELIHOOD {
+                    a
                 } else {
-                    q
+                    _mm256_mul_ps(a, rest)
                 };
-                let abs = _mm256_andnot_ps(_mm256_set1_ps(-0.0), diff);
-                let left = _mm256_mul_ps(diff, abs);
-                return _mm256_cmp_ps::<_CMP_GE_OQ>(left, _mm256_mul_ps(factor, b));
-            }
-            let rest = _mm256_sub_ps(wf, a);
-            // For a valid window a * rest <= N²/4 <= 2^24, so this
-            // product of integer counts is exact in f32. With the SNR
-            // objective the guarded dip divided by sqrt(a * rest)
-            // bounds the score divided by sqrt(N) from above, before
-            // the rsqrt approximation. The target includes its margin.
-            let count = if LIKELIHOOD {
-                a
-            } else {
-                _mm256_mul_ps(a, rest)
+                // Avoid invalid reciprocal roots on empty or overfull
+                // windows. The binary64 scorer rejects them independently.
+                let positive = _mm256_max_ps(count, _mm256_set1_ps(1.0));
+                let left = _mm256_mul_ps(diff, _mm256_rsqrt_ps(positive));
+                let right = if LIKELIHOOD {
+                    _mm256_mul_ps(rest, b)
+                } else {
+                    b
+                };
+                _mm256_cmp_ps::<_CMP_GE_OQ>(left, right)
             };
-            // Avoid invalid reciprocal roots on empty or overfull
-            // windows. The binary64 scorer rejects them independently.
-            let positive = _mm256_max_ps(count, _mm256_set1_ps(1.0));
-            let left = _mm256_mul_ps(diff, _mm256_rsqrt_ps(positive));
-            let right = if LIKELIHOOD {
-                _mm256_mul_ps(rest, b)
-            } else {
-                b
+            let visit = |i: usize, mut bits: u32, peak: &mut Peak| {
+                while bits != 0 {
+                    grid.consider::<LIKELIHOOD>(i + bits.trailing_zeros() as usize, width, peak);
+                    bits &= bits - 1;
+                }
             };
-            _mm256_cmp_ps::<_CMP_GE_OQ>(left, right)
-        };
-        let visit = |i: usize, mut bits: u32, peak: &mut Peak| {
-            while bits != 0 {
-                grid.consider::<LIKELIHOOD>(i + bits.trailing_zeros() as usize, width, peak);
-                bits &= bits - 1;
-            }
-        };
-        let mut i = 0;
-        let last = n - width;
-        while i + 32 <= last {
-            // Most groups contain no candidate. Check one combined mask
-            // before transferring individual masks to scalar registers.
-            let a0 = screen(i, b);
-            let a1 = screen(i + 8, b);
-            let a2 = screen(i + 16, b);
-            let a3 = screen(i + 24, b);
-            let any = _mm256_or_ps(_mm256_or_ps(a0, a1), _mm256_or_ps(a2, a3));
-            if _mm256_movemask_ps(any) != 0 {
-                let bits = _mm256_movemask_ps(a0) as u32
-                    | ((_mm256_movemask_ps(a1) as u32) << 8)
-                    | ((_mm256_movemask_ps(a2) as u32) << 16)
-                    | ((_mm256_movemask_ps(a3) as u32) << 24);
-                let old = peak.score;
-                visit(i, bits, peak);
-                if peak.score > old {
-                    b = target(peak.score);
+            let mut i = 0;
+            let last = n - width;
+            while i + 32 <= last {
+                // Most groups contain no candidate. Check one combined mask
+                // before transferring individual masks to scalar registers.
+                let a0 = screen(i, b);
+                let a1 = screen(i + 8, b);
+                let a2 = screen(i + 16, b);
+                let a3 = screen(i + 24, b);
+                let any = _mm256_or_ps(_mm256_or_ps(a0, a1), _mm256_or_ps(a2, a3));
+                if _mm256_movemask_ps(any) != 0 {
+                    let bits = _mm256_movemask_ps(a0) as u32
+                        | ((_mm256_movemask_ps(a1) as u32) << 8)
+                        | ((_mm256_movemask_ps(a2) as u32) << 16)
+                        | ((_mm256_movemask_ps(a3) as u32) << 24);
+                    let old = peak.score;
+                    visit(i, bits, peak);
+                    if peak.score > old {
+                        b = target(peak.score);
+                    }
                 }
+                i += 32;
             }
-            i += 32;
-        }
-        while i + 8 <= last {
-            let bits = _mm256_movemask_ps(screen(i, b)) as u32;
-            if bits != 0 {
-                let old = peak.score;
-                visit(i, bits, peak);
-                if peak.score > old {
-                    b = target(peak.score);
+            while i + 8 <= last {
+                let bits = _mm256_movemask_ps(screen(i, b)) as u32;
+                if bits != 0 {
+                    let old = peak.score;
+                    visit(i, bits, peak);
+                    if peak.score > old {
+                        b = target(peak.score);
+                    }
                 }
+                i += 8;
             }
-            i += 8;
-        }
-        if i < last && last >= 8 {
-            // Reuse the last full vector, ignoring starts already scored.
-            let at = last - 8;
-            let keep = 255u32 << (i - at);
-            visit(at, _mm256_movemask_ps(screen(at, b)) as u32 & keep, peak);
-        } else {
-            for j in i..last {
-                grid.consider::<LIKELIHOOD>(j, width, peak);
+            if i < last && last >= 8 {
+                // Reuse the last full vector, ignoring starts already scored.
+                let at = last - 8;
+                let keep = 255u32 << (i - at);
+                visit(at, _mm256_movemask_ps(screen(at, b)) as u32 & keep, peak);
+            } else {
+                for j in i..last {
+                    grid.consider::<LIKELIHOOD>(j, width, peak);
+                }
             }
         }
     }

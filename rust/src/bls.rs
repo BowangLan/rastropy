@@ -18,6 +18,10 @@ mod unit;
 pub(crate) static WIDE_TRIALS: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(0);
 
+#[cfg(rastropy_bls_dense_trial)]
+pub(crate) static DENSE_TRIALS: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(0);
+
 #[derive(Default)]
 struct Peak {
     score: f64,
@@ -765,6 +769,8 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
         let mut out = Vec::with_capacity(periods.len().div_ceil(workers));
         #[cfg(rastropy_bls_wide_trial)]
         let mut wide_trials = 0_usize;
+        #[cfg(rastropy_bls_dense_trial)]
+        let mut dense_trials = 0_usize;
         for &p in periods.iter().skip(start).step_by(workers) {
             let wrap = (p / step).ceil() as usize;
             let count = wrap + oversample + 1;
@@ -836,59 +842,88 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
                 for j in 0..oversample {
                     bins[wrap + j] = bins[j + 1];
                 }
-                let mut sum = bins[0];
-                for bin in &mut bins[1..] {
-                    sum.flux += bin.flux;
-                    sum.weight += bin.weight;
-                    *bin = sum;
-                }
-                #[cfg(any(
-                    all(target_os = "linux", target_arch = "x86_64"),
-                    target_arch = "aarch64"
-                ))]
-                if let Some(filter) = &mut dense {
-                    #[cfg(rastropy_bls_wide_trial)]
-                    {
-                        wide_trials += usize::from(filter.wide);
-                    }
-                    // SAFETY: an admitted plan has the required CPU features. The
-                    // scratch arrays accommodate every dense trial.
-                    unsafe { filter.fill(&grid, count) };
-                }
-                'widths: for &width in &widths {
-                    if width == 0 || width >= count {
-                        return None;
-                    }
-                    if zero_flux {
-                        // Every eligible score is zero. Strict ties retain the first.
-                        for i in 0..count - width {
-                            grid.consider::<LIKELIHOOD>(i, width, &mut peak);
-                            if peak.found {
-                                break 'widths;
+                'scan: {
+                    #[cfg(all(
+                        target_os = "linux",
+                        target_arch = "x86_64",
+                        rastropy_bls_dense_trial
+                    ))]
+                    if let Some(filter) = &mut dense {
+                        if !zero_flux {
+                            if widths.iter().any(|&width| width == 0 || width >= count) {
+                                return None;
                             }
+                            // SAFETY: this dense plan admitted the weight and flux
+                            // ranges, AVX2 and FMA. The padded bins have no prefix
+                            // sums yet. Every width and both capacities are checked.
+                            unsafe {
+                                filter.combined::<LIKELIHOOD>(&mut grid, count, &widths, &mut peak);
+                            }
+                            #[cfg(rastropy_bls_dense_trial)]
+                            {
+                                dense_trials += 1;
+                            }
+                            #[cfg(rastropy_bls_wide_trial)]
+                            {
+                                wide_trials += usize::from(filter.wide);
+                            }
+                            break 'scan;
                         }
-                        continue;
+                    }
+                    let mut sum = bins[0];
+                    for bin in &mut bins[1..] {
+                        sum.flux += bin.flux;
+                        sum.weight += bin.weight;
+                        *bin = sum;
                     }
                     #[cfg(any(
                         all(target_os = "linux", target_arch = "x86_64"),
                         target_arch = "aarch64"
                     ))]
-                    if let Some(filter) = &dense {
-                        // SAFETY: admission guarantees CPU features and the
-                        // selected weight bounds. This trial was just filled.
-                        unsafe { filter.scan::<LIKELIHOOD>(&grid, count, width, &mut peak) };
-                        continue;
-                    }
-                    #[cfg(target_arch = "x86_64")]
-                    if vector && is_x86_feature_detected!("fma") {
-                        // SAFETY: AVX2 and FMA detected and width < count <= the grid length.
-                        unsafe {
-                            grid.scan::<LIKELIHOOD>(count, width, &mut peak);
+                    if let Some(filter) = &mut dense {
+                        #[cfg(rastropy_bls_wide_trial)]
+                        {
+                            wide_trials += usize::from(filter.wide);
                         }
-                        continue;
+                        // SAFETY: an admitted plan has the required CPU features. The
+                        // scratch arrays accommodate every dense trial.
+                        unsafe { filter.fill(&grid, count) };
                     }
-                    for i in 0..count - width {
-                        grid.consider::<LIKELIHOOD>(i, width, &mut peak);
+                    for &width in &widths {
+                        if width == 0 || width >= count {
+                            return None;
+                        }
+                        if zero_flux {
+                            // Every eligible score is zero. Strict ties retain the first.
+                            for i in 0..count - width {
+                                grid.consider::<LIKELIHOOD>(i, width, &mut peak);
+                                if peak.found {
+                                    break 'scan;
+                                }
+                            }
+                            continue;
+                        }
+                        #[cfg(any(
+                            all(target_os = "linux", target_arch = "x86_64"),
+                            target_arch = "aarch64"
+                        ))]
+                        if let Some(filter) = &dense {
+                            // SAFETY: admission guarantees CPU features and the
+                            // selected weight bounds. This trial was just filled.
+                            unsafe { filter.scan::<LIKELIHOOD>(&grid, count, width, &mut peak) };
+                            continue;
+                        }
+                        #[cfg(target_arch = "x86_64")]
+                        if vector && is_x86_feature_detected!("fma") {
+                            // SAFETY: AVX2 and FMA detected and width < count <= the grid length.
+                            unsafe {
+                                grid.scan::<LIKELIHOOD>(count, width, &mut peak);
+                            }
+                            continue;
+                        }
+                        for i in 0..count - width {
+                            grid.consider::<LIKELIHOOD>(i, width, &mut peak);
+                        }
                     }
                 }
             }
@@ -911,6 +946,8 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
         }
         #[cfg(rastropy_bls_wide_trial)]
         WIDE_TRIALS.fetch_add(wide_trials, std::sync::atomic::Ordering::Relaxed);
+        #[cfg(rastropy_bls_dense_trial)]
+        DENSE_TRIALS.fetch_add(dense_trials, std::sync::atomic::Ordering::Relaxed);
         Some(out)
     };
     let mut out = std::array::from_fn(|_| Vec::with_capacity(periods.len()));
