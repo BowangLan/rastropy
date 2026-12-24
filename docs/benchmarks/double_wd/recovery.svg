@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 974 640" width="974" height="640" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Do more observations help?</title>
+<desc id="summary">Seven known double white dwarfs. With data through 2019, 1 first peaks matched the published period, 2 matched half of it and 4 did neither. With data through 2023, 3 first peaks matched the published period, 4 matched half of it and 0 did neither. CPU minutes over 0.004–0.2 days: Astropy through 2019 103.2, Rastropy through 2019 5.7, Astropy through 2023 383.7, Rastropy through 2023 27.2.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="974" height="640" rx="15" class="bg"/>
+<text x="30" y="45" class="ink" font-size="29" font-weight="730" text-anchor="start">Do more observations help?</text>
+<text x="30" y="76" class="muted" font-size="18" font-weight="500" text-anchor="start">Seven known double white dwarfs in ZTF  ·  Depth SNR</text>
+<text x="440" y="118" class="ink" font-size="18" font-weight="690" text-anchor="middle">Data through 2019</text>
+<text x="720" y="118" class="ink" font-size="18" font-weight="690" text-anchor="middle">Data through 2023</text>
+<text x="30" y="152" class="ink" font-size="18" font-weight="620" text-anchor="start">J0221+1710</text>
+<circle cx="404" cy="147" r="7" class="hit"/>
+<text x="422" y="152" class="hit" font-size="18" font-weight="640" text-anchor="start">Match</text>
+<circle cx="684" cy="147" r="7" class="hit"/>
+<text x="702" y="152" class="hit" font-size="18" font-weight="640" text-anchor="start">Match</text>
+<text x="30" y="186" class="ink" font-size="18" font-weight="620" text-anchor="start">J0238+0933</text>
+<line x1="397" x2="411" y1="181" y2="181" class="stem"/>
+<text x="422" y="186" class="muted" font-size="18" font-weight="640" text-anchor="start">Miss</text>
+<rect x="677" y="174" width="7" height="14" rx="1" class="change"/>
+<text x="702" y="186" class="change" font-size="18" font-weight="640" text-anchor="start">Half</text>
+<text x="30" y="220" class="ink" font-size="18" font-weight="620" text-anchor="start">J0720+6439</text>
+<line x1="397" x2="411" y1="215" y2="215" class="stem"/>
+<text x="422" y="220" class="muted" font-size="18" font-weight="640" text-anchor="start">Miss</text>
+<circle cx="684" cy="215" r="7" class="hit"/>
+<text x="702" y="220" class="hit" font-size="18" font-weight="640" text-anchor="start">Match</text>
+<text x="30" y="254" class="ink" font-size="18" font-weight="620" text-anchor="start">J1110+7445</text>
+<line x1="397" x2="411" y1="249" y2="249" class="stem"/>
+<text x="422" y="254" class="muted" font-size="18" font-weight="640" text-anchor="start">Miss</text>
+<rect x="677" y="242" width="7" height="14" rx="1" class="change"/>
+<text x="702" y="254" class="change" font-size="18" font-weight="640" text-anchor="start">Half</text>
+<text x="30" y="288" class="ink" font-size="18" font-weight="620" text-anchor="start">J1356+5705</text>
+<rect x="397" y="276" width="7" height="14" rx="1" class="change"/>
+<text x="422" y="288" class="change" font-size="18" font-weight="640" text-anchor="start">Half</text>
+<rect x="677" y="276" width="7" height="14" rx="1" class="change"/>
+<text x="702" y="288" class="change" font-size="18" font-weight="640" text-anchor="start">Half</text>
+<text x="30" y="322" class="ink" font-size="18" font-weight="620" text-anchor="start">J1758+7642</text>
+<rect x="397" y="310" width="7" height="14" rx="1" class="change"/>
+<text x="422" y="322" class="change" font-size="18" font-weight="640" text-anchor="start">Half</text>
+<rect x="677" y="310" width="7" height="14" rx="1" class="change"/>
+<text x="702" y="322" class="change" font-size="18" font-weight="640" text-anchor="start">Half</text>
+<text x="30" y="356" class="ink" font-size="18" font-weight="620" text-anchor="start">J2249+0117</text>
+<line x1="397" x2="411" y1="351" y2="351" class="stem"/>
+<text x="422" y="356" class="muted" font-size="18" font-weight="640" text-anchor="start">Miss</text>
+<circle cx="684" cy="351" r="7" class="hit"/>
+<text x="702" y="356" class="hit" font-size="18" font-weight="640" text-anchor="start">Match</text>
+<line x1="30" x2="944" y1="378" y2="378" class="line"/>
+<text x="30" y="406" class="muted" font-size="16" font-weight="500" text-anchor="start">Match is the published period. Half is half of it, as when both eclipses look alike.</text>
+<text x="30" y="449" class="ink" font-size="20" font-weight="700" text-anchor="start">CPU minutes to search all seven</text>
+<text x="30" y="482" class="stock" font-size="17" font-weight="620" text-anchor="start">Astropy, through 2019</text>
+<rect x="290" y="467" width="576" height="19" rx="4" class="track"/>
+<rect x="290" y="467" width="154.873" height="19" rx="4" class="stock"/>
+<text x="944" y="482" class="ink" font-size="18" font-weight="700" text-anchor="end">103.2</text>
+<text x="30" y="515" class="rust" font-size="17" font-weight="620" text-anchor="start">Rastropy, through 2019</text>
+<rect x="290" y="500" width="576" height="19" rx="4" class="track"/>
+<rect x="290" y="500" width="8.51743" height="19" rx="4" class="rust"/>
+<text x="944" y="515" class="ink" font-size="18" font-weight="700" text-anchor="end">5.7</text>
+<text x="30" y="548" class="stock" font-size="17" font-weight="620" text-anchor="start">Astropy, through 2023</text>
+<rect x="290" y="533" width="576" height="19" rx="4" class="track"/>
+<rect x="290" y="533" width="576" height="19" rx="4" class="stock"/>
+<text x="944" y="548" class="ink" font-size="18" font-weight="700" text-anchor="end">383.7</text>
+<text x="30" y="581" class="rust" font-size="17" font-weight="620" text-anchor="start">Rastropy, through 2023</text>
+<rect x="290" y="566" width="576" height="19" rx="4" class="track"/>
+<rect x="290" y="566" width="40.835" height="19" rx="4" class="rust"/>
+<text x="944" y="581" class="ink" font-size="18" font-weight="700" text-anchor="end">27.2</text>
+<text x="30" y="620" class="muted" font-size="16" font-weight="490" text-anchor="start">Periods from 0.004 to 0.2 days. One CPU per process.</text>
+</svg>

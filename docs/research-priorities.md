@@ -82,6 +82,12 @@ both scores kept four matches. Changing the implementation alone
 preserved every SNR answer and reduced the 33-star search from
 355.55 to 19.04 CPU minutes.
 
+At [64 Gaia positions](benchmarks/bls_objective/FIELD.md), SNR
+recovered 32 injected eclipses and likelihood 21. SNR also passed
+44 of 64 shuffled light curves. The variability screen cut that to
+four and kept 29 recoveries. A score or cut that rejects the shuffled
+cases without losing the shallow eclipses would save the most review.
+
 Using [each measurement's quoted error](benchmarks/weighted_bls/README.md)
 reduced first-peak matches from five to one with likelihood and six
 to three with depth SNR. All four settings agreed across libraries.
@@ -104,10 +110,18 @@ matched the archived Astropy answers. Keep the reported errors
 and score fixed when comparing processors.
 
 In 62 of 64 unmodified Gaia light curves the highest likelihood
-favored a box longer than half a cycle. Compare SNR on those same
-observations and count recovered injections alongside the extra
-leads in shuffled data. Keep the objective fixed when timing the
-implementations.
+favored a box longer than half a cycle. With SNR that fell to 10 of
+64, but 44 candidates passed the cuts instead of one.
+
+A [Rust trial](../rust/src/bls/unit/dense.rs) sums the phase bins and
+fills the screening arrays in one pass. On 33 ZTF curves with 2,048
+sampled periods each, all 264 outputs matched the current kernel.
+Taking the fastest of eight visits for each case, the median gain was
+1.11×. The host was shared and had no AVX-512, so this is a reason to
+measure further, not a result. The build flag `rastropy_bls_dense_trial`
+turns it on, and released wheels leave it off. Enable it only after
+complete searches match Astropy and beat the current kernel on both
+AVX2 and AVX-512 hosts.
 
 The [fourfold search](benchmarks/bls_resolution/README.md) fit the
 original budget with **135.54 CPU minutes left**. First-peak matches
@@ -136,12 +150,13 @@ observing cadence and the choice of test before drawing conclusions
 about follow-up efficiency. Preserve the distinction between a
 published period match and later dimming at the fitted phase.
 
-For [seven double white dwarfs](benchmarks/double_wd/METHOD.md), test
-two choices separately. How many more periods do we recover if we
-extend the upper limit from 0.1 to 0.2 days? What changes if we add
-four years of observations? Keep the same stars in each comparison.
-Check predictions on the 1,729 measurements from 2024–25 and report
-the cost of each choice with both Astropy and Rastropy.
+For [seven double white dwarfs](benchmarks/double_wd/README.md), four
+more years of observations raised direct period matches from one to
+three. The other four fits landed on half the published period.
+Extending the upper limit from 0.1 to 0.2 days changed no answer and
+added 133 CPU minutes with Astropy or 5.7 with Rastropy. Next, test
+whether folding each candidate at twice its period separates the two
+eclipses. Use new targets for that test, since these results suggested it.
 
 Costs for different amounts of work are compared in minutes.
 Speedup ratios compare the same work.

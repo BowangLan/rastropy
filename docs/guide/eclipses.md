@@ -6,6 +6,7 @@
 - [What changes in the search?](#what-changes-in-the-search)
 - [How many eclipsing binaries can you search in 30 minutes?](#how-many-eclipsing-binaries-can-you-search-in-30-minutes)
 - [What about depth signal-to-noise?](#what-about-depth-signal-to-noise)
+- [Do more observations help?](#do-more-observations-help)
 - [What if each measurement has an error bar?](#what-if-each-measurement-has-an-error-bar)
 - [What if the winning dip is wider than half an orbit?](#what-if-the-winning-dip-is-wider-than-half-an-orbit)
 - [What would searching more stars buy you?](#what-would-searching-more-stars-buy-you)
@@ -177,8 +178,34 @@ dates made a pass on the separate phase test impossible.
 
 </details>
 
+**Would SNR find more in a survey?** With eclipses injected at 64 Gaia
+positions, SNR recovered **32** and likelihood **21**. SNR also passed
+44 of the same 64 light curves after we shuffled their measurements,
+against none for likelihood. A variability screen reduced that to
+four and kept 29 of the 32 recoveries.
+[See the trade-off](../benchmarks/bls_objective/README.md#does-snr-recover-more-eclipses-at-new-positions)
+
 [Try both scores and check the build](../benchmarks/bls_objective/README.md) ·
 [Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_objective/compare.html)
+
+### Do more observations help?
+
+For seven known double white dwarfs, adding four years of ZTF data
+raised published period matches from **1 to 3 of 7**. The other four
+fits moved to exactly half the published period. Raising the longest
+trial period from 0.1 to 0.2 days changed none of the answers.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="../benchmarks/double_wd/recovery-mobile.svg">
+  <img src="../benchmarks/double_wd/recovery.svg" alt="Through 2019 one first peak matched and two matched half the period. Through 2023 three matched and four matched half. Astropy took 383.7 CPU minutes for the largest search and Rastropy 27.2.">
+</picture>
+
+The largest search took **383.7 CPU minutes with Astropy and 27.2 with
+Rastropy**, or **14.11× faster** (95% interval 12.10–16.70). Both
+returned the same fits. Using the data through 2023, all seven
+predicted eclipse centers for January 2025 fell inside the fitted
+eclipse. None did using the data through 2019.
+[See each star and what the check can't show](../benchmarks/double_wd/README.md)
 
 ### What if each measurement has an error bar?
 
