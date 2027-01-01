@@ -4,6 +4,7 @@ Speed up selected Astropy calls with Rust. Change an import or wrap
 your existing code in a `with` block. Unsupported inputs use Astropy.
 
 [Install](#install-with-uv) · [Try it](#compare-on-your-computer) ·
+[Verify your light curve](docs/verify-light-curve.md) ·
 [Common calls](#common-astropy-calls) · [Benchmark gallery](#benchmark-gallery)
 
 ## Astropy vs. Rastropy
@@ -64,26 +65,32 @@ in `with rt.accelerate_transit_search(workers=1):`.
 ## Install with uv
 
 Use **Linux x86-64, Linux ARM64 or Apple Silicon** with standard
-CPython 3.11–3.13. Both previews include the compiled Rust extension.
+CPython 3.11–3.13. The wheels include the compiled Rust extension.
 
 | Your environment | What Rastropy accelerates | Install |
 |---|---|---|
-| Astropy 7.2.4 | Time series and the [other supported calls](#common-astropy-calls) | [Full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-730d964) below |
+| Astropy 7.2.4 | Time series and the [other supported calls](#common-astropy-calls) | [PyPI release](https://pypi.org/project/rastropy/0.13.0/) below |
 | Astropy 8.0.3 | Bayesian Blocks and fast `BoxLeastSquares.power` only | [Time-series preview](docs/wheels.md#use-astropy-803) |
 
-For the full preview, run these commands in an empty directory.
+For the PyPI release, run these commands in an empty directory.
+The `timeseries` extra pins Astropy and NumPy for the two time-series methods.
 
 ```sh
 uv venv --python 3.12
-uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-730d964/timeseries.txt
+uv pip install --only-binary :all: "rastropy[timeseries]==0.13.0"
 .venv/bin/rastropy doctor --probe
 ```
 
 **How do I know Rust ran?** The [offline check](docs/profile.md#verify-the-installed-build)
 compares five calls with Astropy. Three should run in Rust. Ten event
 times and seven trial periods deliberately trigger Astropy fallback.
-Match the printed native SHA-256 to the
-[build records](docs/benchmarks/demo_local/v2/README.md#find-your-installation) to identify your build.
+The [PyPI build checks](https://github.com/BowangLan/rastropy/actions/runs/52842337381)
+and the [earlier preview measurements](docs/benchmarks/demo_local/v2/README.md#find-your-installation)
+use different builds labeled 0.13.0. Keep the printed native SHA-256 with your results.
+
+**Have your own observations?** [Check one light curve](docs/verify-light-curve.md)
+against Astropy before switching. The check compares every boundary or all
+eight periodogram arrays and reports when Astropy handled both calls.
 
 ### Compare on your computer
 
@@ -97,7 +104,8 @@ wheel. Both commands work offline.
 ```
 
 Open `my-times/compare.html`. Switch between CPU and elapsed time,
-inspect the eclipse and see which calls ran in Rust.
+inspect the eclipse and see which calls ran in Rust. The table and chart
+below use the [preview builds](docs/wheels.md).
 [Download the chart for 18 installations](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/demo_local/installations.html)
 and open it locally to choose a platform, Python and Astropy version.
 
